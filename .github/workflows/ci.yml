@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # ------------------
+          # 全履歴の取得
+          # ------------------
+          # 公開前スキャンが git 履歴まで走査するため、浅いクローンにしない。
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint (gts)
+        run: npm run lint
+      - name: Style scan (project rules)
+        run: npm run check:style
+      - name: Import boundaries
+        run: npm run check:boundaries
+      - name: Public-readiness scan
+        run: npm run check:public
+      - name: Public-readiness history scan
+        run: node scripts/check-public.mjs --history
+      - name: Format check
+        run: npm run format:check
+      - name: Test
+        run: npm test
+      # ------------------
+      # 依存関係の脆弱性監査
+      # ------------------
+      # high 以上はCIを落とす。medium 以下は Dependabot の週次PRで追跡し、ここでは止めない。
+      - name: Audit (high and above)
+        run: npm audit --audit-level=high

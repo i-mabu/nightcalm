@@ -1,0 +1,27 @@
+[Unit]
+Description=nightcalm Discord bot (%i)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/nightcalm
+EnvironmentFile=/etc/nightcalm/common.env
+EnvironmentFile=/etc/nightcalm/%i.env
+ExecStart=/usr/bin/node /opt/nightcalm/dist/src/index.js %i
+Restart=on-failure
+RestartSec=5
+# ------------------
+# 停止時の猶予
+# ------------------
+# SIGTERM を受けたプロセスが接続とDBを閉じ終えるまで待つ上限。
+# これを過ぎると systemd が SIGKILL で強制終了する。
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/nightcalm
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
