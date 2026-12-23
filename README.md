@@ -23,19 +23,19 @@ TypeScript / Node.js 22 以上で動作し、5体が単一の SQLite データ�
 
 | Bot ID         | 表示名 | 役割                                                                                            | コマンド |
 | -------------- | ------ | ----------------------------------------------------------------------------------------------- | -------- |
-| `general`      | 星燈   | 汎用 Bot。ポイント、ゲーム、ショップ、チケット、募集、AI 応答、招待追跡、ロールパネル、`/owner` | 18件     |
+| `general`      | 星燈   | 汎用 Bot。ポイント、ゲーム、ショップ、チケット、募集、AI 応答、招待追跡、ロールパネル、`/owner` | 19件     |
 | `backstage`    | 影縫   | 管理・裏方 Bot。参加/退出通知、自動ロール、各種ログ、スティッキー、VC 自動作成など              | 11件     |
 | `tsuyu`        | 月結   | サイト連携通知 Bot。サイト API をポーリングし、更新を Embed で通知                              | なし     |
 | `read_aloud_a` | 言ノ葉 | 読み上げ Bot（A）。VOICEVOX 互換 API による読み上げと、whisper 互換 API による文字起こし        | 8件      |
 | `read_aloud_b` | 紡言   | 読み上げ Bot（B）。言ノ葉と同じ機能の2台目                                                      | 8件      |
 
-コマンド定義は合計37件です（星燈18＋影縫11＋読み上げ8。読み上げの8件は
-言ノ葉・紡言の両方に登録されるため、登録件数の合計は45件になります）。
+コマンド定義は合計38件です（星燈19＋影縫11＋読み上げ8。読み上げの8件は
+言ノ葉・紡言の両方に登録されるため、登録件数の合計は46件になります）。
 
-- 星燈（18件）: `/ping`、`/role-panel`、`/omikuji`、`/points`、
+- 星燈（19件）: `/ping`、`/role-panel`、`/omikuji`、`/points`、
   `/lottery`、`/shop`、`/buy`、`/ticket`、`/tsukigakure`、`/game`、
   `/today`、`/random`、`/profile`、`/ranking`、`/ai`、`/invite`、
-  `/recruit`、`/owner`
+  `/recruit`、`/staff-roles`、`/owner`
 - 影縫（11件）: `/welcome`、`/goodbye`、`/autorole`、`/blacklist`、
   `/logs`、`/sticky`、`/game-config`、`/vc-auto`、`/game-points`、
   `/game-logs`、`/game-stats`
@@ -47,8 +47,8 @@ TypeScript / Node.js 22 以上で動作し、5体が単一の SQLite データ�
 投稿します。募集人数は参加ボタンで入れる人数（1〜50人、募集者自身は
 自動では数えません）で、定員に達すると参加ボタンが押せなくなり、
 超過して押した場合はエラー文が本人だけに返ります。辞退で空きが出れば
-再び参加でき、締切と再開は募集者本人（またはサーバー管理権限の
-保持者）だけができます。募集と参加者は DB に保存されるため、
+再び参加でき、締切と再開は募集者本人（または夜衛以上の役職・
+サーバー管理権限の保持者）だけができます。募集と参加者は DB に保存されるため、
 Bot の再起動後もボタンはそのまま使えます。
 
 Bot の表示名、「〜中」のウォッチング文言、利用者向けの日本語文面は
@@ -168,15 +168,21 @@ TTL 8760 時間、ポーリング間隔 86400 秒）。不正な値があると�
 | `LLAMA_BASE_URL`                    | `http://127.0.0.1:8080`    | llama-server OpenAI 互換 API（`/ai`）       |
 | `NIGHTCALM_STT_BASE_URL`            | 未設定（文字起こし無効）   | whisper.cpp server 互換 API（文字起こし）   |
 | `NIGHTCALM_STT_LANGUAGE`            | `ja`                       | 文字起こしの言語（言語コードまたは `auto`） |
-| `YANAGI_API_BASE_URL`               | 未設定（通知ポーラー無効） | サイト API のベース URL（月結）             |
-| `YANAGI_INTEGRATION_SECRET`         | 未設定（通知ポーラー無効） | サイト API の連携シークレット（月結）       |
+| `YANAGI_API_BASE_URL`               | 未設定（サイト連携無効）   | サイト API のベース URL                     |
+| `YANAGI_INTEGRATION_SECRET`         | 未設定（サイト連携無効）   | サイト API の連携シークレット               |
+| `YANAGI_HEARTBEAT_SECRET`           | 未設定（heartbeat 無効）   | heartbeat 専用シークレット（連携とは別値）  |
 | `NIGHTCALM_TSUYU_NOTIFY_CHANNEL_ID` | 未設定（通知ポーラー無効） | 月結の通知先チャンネル ID                   |
-| `NIGHTCALM_TSUYU_POLL_SECONDS`      | `60`                       | 月結のポーリング間隔（秒、上限 86400）      |
+| `NIGHTCALM_TSUYU_POLL_SECONDS`      | `60`                       | 月結・星燈のポーリング間隔（秒、上限 86400）|
 
 月結の通知ポーラーは、`YANAGI_API_BASE_URL`、
 `YANAGI_INTEGRATION_SECRET`、`NIGHTCALM_TSUYU_NOTIFY_CHANNEL_ID` の
 3つがすべて設定されている場合のみ有効になります。通知の種別は
-`application` と `contact` の2種です。
+`application` と `contact` の2種で、`contact` は Discord ID の無い
+（ログインなし）問い合わせだけを通知します。Discord ID のある問い合わせは
+星燈が通常チケットを開いて取り込みます（`YANAGI_API_BASE_URL` と
+`YANAGI_INTEGRATION_SECRET` の2つで有効、初回は過去分を取り込みません）。
+全5体は `YANAGI_API_BASE_URL` と `YANAGI_HEARTBEAT_SECRET` が設定されて
+いれば、Discord 接続中のみ60秒ごとに heartbeat を送ります。
 
 ## 運用
 
@@ -192,9 +198,13 @@ TTL 8760 時間、ポーリング間隔 86400 秒）。不正な値があると�
 
 ### 管理・デバッグ
 
-- 管理専用コマンド（影縫の11件と星燈の `/role-panel`）は既定で
-  サーバー管理権限（ManageGuild）保持者にだけ表示され、実行時の
-  権限チェックも併用します。`/owner` には表示制限を付けていません。
+- 管理コマンドの実行可否は運営役職の配分で判定します。星燈の
+  `/staff-roles set` で月主・近侍・月司・宵守・夜司・夜衛のロールを
+  登録すると、設定変更は近侍・月主のみ、日常対応は夜衛以上、のように
+  役職で分かれます。未登録の間は従来どおりサーバー管理権限
+  （ManageGuild）／管理者での判定です。ManageGuild／管理者保持者は
+  登録後も全操作ができます。コマンドの表示制限は付けていません
+  （役職保持者にも見えるようにするため）。`/owner` はオーナー本人専用です。
 - `/owner` のサブコマンドは `status` / `allow-add` / `allow-remove` /
   `blacklist-add` / `blacklist-remove` / `guilds` の6件です。
   破壊的な操作（`blacklist-add` / `allow-remove`）は対象ギルド名を

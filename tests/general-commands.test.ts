@@ -32,7 +32,7 @@ function subcommands(command: CommandShape): OptionShape[] {
   return (command.options ?? []).filter(option => option.type === 1);
 }
 
-test('星燈（表側）は18件（表側17件＋owner）で、名前と順序が定義と一致する', () => {
+test('星燈（表側）は19件（表側18件＋owner）で、名前と順序が定義と一致する', () => {
   assert.deepEqual(
     frontCommands.map(command => command.name),
     [
@@ -53,6 +53,7 @@ test('星燈（表側）は18件（表側17件＋owner）で、名前と順序�
       'ai',
       'invite',
       'recruit',
+      'staff-roles',
       'owner',
     ],
   );
@@ -77,12 +78,12 @@ test('影縫（裏方）は11件で、名前と順序が定義と一致する', 
   );
 });
 
-test('サブコマンドは合計36件（表側20件＋裏方16件）', () => {
+test('サブコマンドは合計39件（表側23件＋裏方16件）', () => {
   const total = commands.reduce(
     (sum, command) => sum + subcommands(command).length,
     0,
   );
-  assert.equal(total, 36);
+  assert.equal(total, 39);
   assert.deepEqual(
     Object.fromEntries(
       commands.map(command => [
@@ -119,6 +120,7 @@ test('サブコマンドは合計36件（表側20件＋裏方16件）', () => {
       ai: [],
       invite: ['create', 'stats', 'ranking', 'recent', 'panel'],
       recruit: [],
+      'staff-roles': ['set', 'show', 'clear'],
       owner: [
         'status',
         'allow-add',

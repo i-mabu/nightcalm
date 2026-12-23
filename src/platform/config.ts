@@ -76,6 +76,8 @@ export interface Config {
 
   siteApiSecret: string | null;
 
+  siteHeartbeatSecret: string | null;
+
   siteNotifyChannelId: string | null;
 
   sitePollSeconds: number;
@@ -343,6 +345,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     alertWebhookUrl: optionalUrl(env, 'ALERT_WEBHOOK_URL', {allowQuery: true}),
     siteApiBaseUrl: siteApiBase === null ? null : normalizeUrl(siteApiBase),
     siteApiSecret: lookup(env, ['YANAGI_INTEGRATION_SECRET'])?.value ?? null,
+    siteHeartbeatSecret:
+      lookup(env, ['YANAGI_HEARTBEAT_SECRET'])?.value ?? null,
     siteNotifyChannelId: optionalSnowflake(env, 'TSUYU_NOTIFY_CHANNEL_ID'),
     sitePollSeconds: positiveInt(env, 'TSUYU_POLL_SECONDS', 60, 86_400),
     sttBaseUrl: optionalUrl(env, 'STT_BASE_URL'),

@@ -566,9 +566,9 @@ test('read-aloud: 未許可ギルドのインタラクションは拒否して�
   }
 });
 
-test('コマンド定義: general 18 / backstage 11 / read-aloud 8、/features は無い', () => {
+test('コマンド定義: general 19 / backstage 11 / read-aloud 8、/features は無い', () => {
   const general = buildGeneralCommands();
-  assert.equal(general.length, 18);
+  assert.equal(general.length, 19);
   assert.equal(BACKSTAGE_COMMANDS.length, 11);
   assert.equal(READ_ALOUD_COMMANDS.length, 8);
   const names = [...general, ...BACKSTAGE_COMMANDS, ...READ_ALOUD_COMMANDS].map(

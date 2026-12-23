@@ -1,6 +1,5 @@
 import {
   ChannelType,
-  PermissionFlagsBits,
   SlashCommandBuilder,
   SlashCommandSubcommandBuilder,
   type RESTPostAPIApplicationCommandsJSONBody,
@@ -407,6 +406,40 @@ const recruit = new SlashCommandBuilder()
   .setName('recruit')
   .setDescription('募集を作成します（テンプレート入力・参加ボタン・定員つき）');
 
+const staffRoles = new SlashCommandBuilder()
+  .setName('staff-roles')
+  .setDescription(
+    '運営役職（月主・近侍・月司・宵守・夜司・夜衛）のロールを登録します',
+  )
+  .addSubcommand((sub: Sub) => {
+    sub
+      .setName('set')
+      .setDescription(
+        '指定した役職のロールを登録・更新します（近侍・月主のみ）',
+      );
+    for (const [name, label] of [
+      ['tsukishu', '月主'],
+      ['kinji', '近侍'],
+      ['tsukiji', '月司'],
+      ['yoimori', '宵守'],
+      ['yaji', '夜司'],
+      ['yaei', '夜衛'],
+    ] as const) {
+      sub.addRoleOption(option =>
+        option.setName(name).setDescription(`${label}のロール`),
+      );
+    }
+    return sub;
+  })
+  .addSubcommand((sub: Sub) =>
+    sub.setName('show').setDescription('登録済みの役職ロールを表示します'),
+  )
+  .addSubcommand((sub: Sub) =>
+    sub
+      .setName('clear')
+      .setDescription('役職ロールの登録を削除します（近侍・月主のみ）'),
+  );
+
 type CommandBuilder = {toJSON(): RESTPostAPIApplicationCommandsJSONBody};
 
 const frontBuilders: CommandBuilder[] = [
@@ -427,24 +460,11 @@ const frontBuilders: CommandBuilder[] = [
   ai,
   invite,
   recruit,
+  staffRoles,
 ];
 
-for (const builder of [
-  welcome,
-  goodbye,
-  autorole,
-  blacklist,
-  logs,
-  sticky,
-  rolePanel,
-  gameConfig,
-  vcAuto,
-  gamePoints,
-  gameLogs,
-  gameStats,
-]) {
-  builder.setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild);
-}
+// 👥 管理コマンドの既定表示権限は付けない
+// 役職ロール保持者にも見えるようにし、実行可否はBot側の役職配分で判定する。
 
 const backstageBuilders: CommandBuilder[] = [
   welcome,
@@ -462,7 +482,7 @@ const backstageBuilders: CommandBuilder[] = [
 
 /**
  * 🤖 星燈コマンド名の一覧（owner除く）
- * 通常コマンド17件の名前を定義順に並べる。/owner は含まないため、
+ * 通常コマンド18件の名前を定義順に並べる。/owner は含まないため、
  * 登録JSON側（GENERAL_COMMANDS）とは1件ずれる。
  */
 export const GENERAL_COMMAND_NAMES: readonly string[] = frontBuilders.map(
@@ -471,7 +491,7 @@ export const GENERAL_COMMAND_NAMES: readonly string[] = frontBuilders.map(
 
 /**
  * 🤖 星燈コマンド登録JSONの生成
- * 通常コマンド17件に /owner を加えた18件を Discord 登録用JSONへ変換する。
+ * 通常コマンド18件に /owner を加えた19件を Discord 登録用JSONへ変換する。
  * 呼び出すたびに変換し直すため、結果は共有されない。
  */
 export function buildGeneralCommands(): RESTPostAPIApplicationCommandsJSONBody[] {
@@ -480,7 +500,7 @@ export function buildGeneralCommands(): RESTPostAPIApplicationCommandsJSONBody[]
 
 /**
  * 🤖 星燈コマンド登録JSON（owner含む）
- * モジュール読み込み時に生成した登録用JSONで、/owner を含む18件とする。
+ * モジュール読み込み時に生成した登録用JSONで、/owner を含む19件とする。
  * 配列自体は固定していないため、書き換えると以後の登録に響く。
  */
 export const GENERAL_COMMANDS: RESTPostAPIApplicationCommandsJSONBody[] =

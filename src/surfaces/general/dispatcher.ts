@@ -1,7 +1,12 @@
 import {MessageFlags, type ChatInputCommandInteraction} from 'discord.js';
 import {isAllowedGuild, type GuildDeps} from '../shared/deps.js';
 import {BACKSTAGE_COMMAND_NAMES} from '../shared/commands.js';
-import {hasServerAdminPermission, isAdminCommand} from '../shared/shared.js';
+import {
+  canUseStaffOperation,
+  requiredStaffRank,
+  staffPermissionMessage,
+} from '../shared/staff-roles.js';
+import {handleStaffRolesCommand} from './staff-roles-command.js';
 import {handleAdminCommand} from '../backstage/admin.js';
 import {handlePointsCommand} from './points.js';
 import {handleVcAutoCommand} from '../backstage/vc-auto.js';
@@ -137,17 +142,16 @@ export async function dispatchCommand(
     // コマンド名だけで判定できるよう空文字に倒す。
     subcommandName = '';
   }
+  const requiredRank = requiredStaffRank(commandName, subcommandName);
   if (
-    isAdminCommand(commandName, subcommandName) &&
-    !hasServerAdminPermission(interaction.memberPermissions?.bitfield)
+    requiredRank !== null &&
+    !canUseStaffOperation(deps.settings, guildId, interaction, requiredRank)
   ) {
-    await replyEphemeral(
-      interaction,
-      'この操作には「管理者」または「サーバー管理」権限が必要です。',
-    );
+    await replyEphemeral(interaction, staffPermissionMessage(requiredRank));
     return 'denied';
   }
 
+  if (await handleStaffRolesCommand(deps, interaction)) return 'ok';
   if (await handleAdminCommand(deps, interaction)) return 'ok';
   if (await handlePointsCommand(deps, interaction)) return 'ok';
   if (await handleVcAutoCommand(deps, interaction)) return 'ok';
@@ -166,7 +170,7 @@ export async function dispatchCommand(
 
 /**
  * 🤖 影縫コマンドの振り分け順序
- * 裏方コマンドとゲーム管理コマンド以外は受け付けず、全コマンドにサーバー管理権限を要求する。
+ * 裏方コマンドとゲーム管理コマンド以外は受け付けず、役職配分の格付けで実行可否を判定する。
  * game-config は points 側、vc-auto は vc-auto 側のハンドラーへ名前で直接振り分ける。
  */
 export async function dispatchBackstageCommand(
@@ -195,11 +199,19 @@ export async function dispatchBackstageCommand(
     );
     return 'ignored';
   }
-  if (!hasServerAdminPermission(interaction.memberPermissions?.bitfield)) {
-    await replyEphemeral(
-      interaction,
-      'この操作には「管理者」または「サーバー管理」権限が必要です。',
-    );
+  let backstageSubcommand = '';
+  try {
+    backstageSubcommand = interaction.options.getSubcommand();
+  } catch {
+    // ⚠️ サブコマンド無しは空文字で代替する
+    backstageSubcommand = '';
+  }
+  const backstageRank =
+    requiredStaffRank(commandName, backstageSubcommand) ?? 4;
+  if (
+    !canUseStaffOperation(deps.settings, guildId, interaction, backstageRank)
+  ) {
+    await replyEphemeral(interaction, staffPermissionMessage(backstageRank));
     return 'denied';
   }
 

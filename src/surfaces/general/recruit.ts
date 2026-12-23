@@ -14,7 +14,7 @@ import {
 import type {RecruitmentRecord} from '../../platform/database/index.js';
 import {logger} from '../../platform/logger.js';
 import type {GuildDeps} from '../shared/deps.js';
-import {hasServerAdminPermission} from '../shared/shared.js';
+import {canUseStaffOperation} from '../shared/staff-roles.js';
 
 /**
  * 📌 募集モーダルの識別子
@@ -331,7 +331,7 @@ async function updateAndNotify(
  * 🔧 募集ボタンの処理
  * recruit: で始まるボタンだけを引き受け、参加・辞退・締切/再開をDBの結果で判定する。
  * 定員超過・締切済み・参加済みはエラー文を本人だけへ返し、成立時は募集メッセージを更新する。
- * 締切と再開は募集者本人かサーバー管理権限の保持者だけに許す。
+ * 締切と再開は募集者本人か夜衛以上の役職保持者だけに許す。
  */
 export async function handleRecruitButton(
   deps: GuildDeps,
@@ -404,13 +404,16 @@ export async function handleRecruitButton(
       return true;
     }
     const isCreator = recruitment.creatorId === userId;
-    const isAdmin = hasServerAdminPermission(
-      interaction.memberPermissions?.bitfield,
+    const isAdmin = canUseStaffOperation(
+      deps.settings,
+      interaction.guildId ?? '',
+      interaction,
+      1,
     );
     if (!isCreator && !isAdmin) {
       await replyButtonEphemeral(
         interaction,
-        '締切と再開は募集者本人（またはサーバー管理権限の保持者）だけができます。',
+        '締切と再開は募集者本人（または夜衛以上の役職・サーバー管理権限の保持者）だけができます。',
       );
       return true;
     }

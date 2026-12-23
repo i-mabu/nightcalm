@@ -12,7 +12,12 @@ import {
   getSetting,
   type GuildSettingsMap,
 } from '../../platform/guild-settings.js';
-import {errorMessage, hasServerAdminPermission} from '../shared/shared.js';
+import {errorMessage} from '../shared/shared.js';
+import {
+  canUseStaffOperation,
+  requiredStaffRank,
+  staffPermissionMessage,
+} from '../shared/staff-roles.js';
 import {
   createForumThread,
   createGuildChannel,
@@ -387,7 +392,7 @@ export async function closeTicketSafely(
 
 /**
  * 🤖 チケット系コマンドの応答
- * ticket close 以外は全て管理権限を要求する。panel は設定を保存してから受付ボタンを投稿し、
+ * ticket close 以外は役職配分の格付けを要求する。panel は設定を保存してから受付ボタンを投稿し、
  * 月隠れの room と vc は担当ロールだけが見られる専用チャンネルを作る。
  */
 export async function handleTicketCommand(
@@ -401,14 +406,13 @@ export async function handleTicketCommand(
   let message: string;
 
   const isClose = name === 'ticket' && sub === 'close';
+  const requiredRank = requiredStaffRank(name, sub);
   if (
     !isClose &&
-    !hasServerAdminPermission(interaction.memberPermissions?.bitfield)
+    requiredRank !== null &&
+    !canUseStaffOperation(deps.settings, guildId, interaction, requiredRank)
   ) {
-    await replyEphemeral(
-      interaction,
-      'この操作には「管理者」または「サーバー管理」権限が必要です。',
-    );
+    await replyEphemeral(interaction, staffPermissionMessage(requiredRank));
     return true;
   }
 
@@ -448,7 +452,7 @@ export async function handleTicketCommand(
       guildId,
       interaction.channelId,
       interaction.user.id,
-      hasServerAdminPermission(interaction.memberPermissions?.bitfield),
+      canUseStaffOperation(deps.settings, guildId, interaction, 1),
       interaction.id,
     );
   } else if (sub === 'panel') {
@@ -612,8 +616,11 @@ export async function handleTicketButton(
       });
       return true;
     }
-    const isAdmin = hasServerAdminPermission(
-      interaction.memberPermissions?.bitfield,
+    const isAdmin = canUseStaffOperation(
+      deps.settings,
+      guildId,
+      interaction,
+      1,
     );
     if (record.user_id !== interaction.user.id && !isAdmin) {
       await interaction.reply({

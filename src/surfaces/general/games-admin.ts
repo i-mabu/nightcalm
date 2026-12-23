@@ -8,10 +8,12 @@ import {
   GAME_DISPLAY_NAMES,
   type GameName,
 } from '../../domains/economy/games.js';
+import {expectedGameErrorMessage} from '../shared/shared.js';
 import {
-  expectedGameErrorMessage,
-  hasServerAdminPermission,
-} from '../shared/shared.js';
+  canUseStaffOperation,
+  requiredStaffRank,
+  staffPermissionMessage,
+} from '../shared/staff-roles.js';
 import {replyEphemeral} from '../shared/reply.js';
 import {auditAdminAction} from '../shared/audit.js';
 import {truncateLines, truncateWithEllipsis} from '../../platform/text.js';
@@ -65,11 +67,11 @@ export async function handleGameAdminCommand(
   if (!GAME_ADMIN_COMMAND_NAMES.includes(name)) return false;
   const guildId = interaction.guildId!;
 
-  if (!hasServerAdminPermission(interaction.memberPermissions?.bitfield)) {
-    await replyEphemeral(
-      interaction,
-      'この操作には「管理者」または「サーバー管理」権限が必要です。',
-    );
+  const requiredRank = requiredStaffRank(name, '') ?? 4;
+  if (
+    !canUseStaffOperation(deps.settings, guildId, interaction, requiredRank)
+  ) {
+    await replyEphemeral(interaction, staffPermissionMessage(requiredRank));
     return true;
   }
 

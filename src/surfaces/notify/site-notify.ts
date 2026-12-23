@@ -31,6 +31,8 @@ export interface SiteNotificationItem {
 
   summary: string;
   createdAt: string;
+
+  discordId?: string | null;
 }
 
 /**
@@ -156,7 +158,10 @@ export async function fetchSiteNotifyPage(
       typeof item?.number !== 'string' ||
       typeof item?.displayName !== 'string' ||
       typeof item?.summary !== 'string' ||
-      typeof item?.createdAt !== 'string'
+      typeof item?.createdAt !== 'string' ||
+      (item?.discordId !== undefined &&
+        item.discordId !== null &&
+        typeof item.discordId !== 'string')
     ) {
       throw new Error(
         `サイト連携APIの通知項目の形式が不正です（kind=${kind}）`,
@@ -353,4 +358,153 @@ export function formatSiteNotification(
       {name: '受付日時', value: fieldValue(item.createdAt)},
     ],
   };
+}
+
+/**
+ * 📨 月結が通知すべきサイト通知の判定
+ * 参加申請は常に対象。お問い合わせは Discord ID が無いものだけを対象とし、
+ * ID があるものは星燈のチケット開設が通知を兼ねるため月結では送らない。
+ * discordId 未掲載の旧応答は、取りこぼし防止のため通知対象に倒す。
+ */
+export function shouldNotifySiteItem(
+  kind: SiteNotifyKind,
+  item: SiteNotificationItem,
+): boolean {
+  if (kind === 'application') return true;
+  return item.discordId === null || item.discordId === undefined;
+}
+
+/**
+ * 📩 サイトお問い合わせ1件の詳細
+ * 星燈のチケット取り込み用で、本文と Discord ID、書き戻し済みチケット
+ * チャンネルIDを含む。discordId が null の問い合わせは取り込み対象外。
+ */
+export interface SiteContactItem {
+  id: number;
+
+  number: string;
+  discordId: string | null;
+  displayName: string;
+  category: string;
+  subject: string;
+  body: string;
+  wantsReply: boolean;
+  createdAt: string;
+  ticketChannelId: string | null;
+}
+
+/**
+ * 📩 サイトお問い合わせ取得結果の1ページ
+ * items は after より新しい問い合わせ、latestId は現在の最大IDで、
+ * 初回初期化と巻き戻り検出に使う。
+ */
+export interface SiteContactsPage {
+  items: SiteContactItem[];
+  latestId: number;
+}
+
+function integrationUrl(baseUrl: string, path: string): URL {
+  let base: URL;
+  try {
+    base = new URL(baseUrl);
+  } catch {
+    throw new Error('サイト連携APIのベースURLが不正です');
+  }
+  if (base.protocol !== 'https:' && base.protocol !== 'http:') {
+    throw new Error('サイト連携APIのベースURLが不正です');
+  }
+  return new URL(`${base.pathname.replace(/\/+$/, '')}${path}`, base.origin);
+}
+
+function isNullableString(value: unknown): value is string | null {
+  return value === null || typeof value === 'string';
+}
+
+/**
+ * 🌐 サイトお問い合わせ詳細ページの取得
+ * /api/integration/contacts へ after を付けて Bearer 認証で取得し、
+ * リダイレクトは追わない。応答は15秒で打ち切り、1MiB を超える本文と
+ * 項目の型が崩れた応答は例外にする。
+ */
+export async function fetchSiteContactsPage(
+  baseUrl: string,
+  secret: string,
+  after: number,
+  fetchFn: typeof fetch = fetch,
+): Promise<SiteContactsPage> {
+  const afterId = isValidId(after) ? after : 0;
+  const url = integrationUrl(baseUrl, '/api/integration/contacts');
+  url.searchParams.set('after', String(afterId));
+  const res = await fetchFn(url.toString(), {
+    headers: {authorization: `Bearer ${secret}`},
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    redirect: 'error',
+  });
+  if (!res.ok) {
+    throw new Error(
+      `サイト連携APIがエラー（HTTP ${res.status}、contacts）を返しました`,
+    );
+  }
+  let data: Partial<SiteContactsPage>;
+  try {
+    data = JSON.parse(await readBodyCapped(res)) as Partial<SiteContactsPage>;
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('大きすぎます')) {
+      throw error;
+    }
+    throw new Error('サイト連携APIの応答形式が不正です（contacts）');
+  }
+  if (!Array.isArray(data.items) || !isValidId(data.latestId)) {
+    throw new Error('サイト連携APIの応答形式が不正です（contacts）');
+  }
+  const items = data.items.slice(0, MAX_ITEMS_PER_PAGE);
+  for (const item of items) {
+    if (
+      !isValidId(item?.id) ||
+      item.id === 0 ||
+      typeof item?.number !== 'string' ||
+      !isNullableString(item?.discordId) ||
+      typeof item?.displayName !== 'string' ||
+      typeof item?.category !== 'string' ||
+      typeof item?.subject !== 'string' ||
+      typeof item?.body !== 'string' ||
+      typeof item?.wantsReply !== 'boolean' ||
+      typeof item?.createdAt !== 'string' ||
+      !isNullableString(item?.ticketChannelId)
+    ) {
+      throw new Error('サイト連携APIの問い合わせ項目の形式が不正です');
+    }
+  }
+  return {items, latestId: data.latestId};
+}
+
+/**
+ * 🌐 チケットチャンネルIDのサイトへの書き戻し
+ * /api/integration/contacts/<id>/ticket へ Bearer 認証で POST する。
+ * 既に別のチャンネルが記録済みの 409 は、二重作成防止が効いた状態として
+ * 成功扱いにする。それ以外の失敗は例外にする。
+ */
+export async function postSiteContactTicket(
+  baseUrl: string,
+  secret: string,
+  contactId: number,
+  channelId: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<void> {
+  const url = integrationUrl(
+    baseUrl,
+    `/api/integration/contacts/${contactId}/ticket`,
+  );
+  const res = await fetchFn(url.toString(), {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${secret}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({channelId}),
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    redirect: 'error',
+  });
+  if (res.ok || res.status === 409) return;
+  throw new Error(`チケット書き戻しがエラー（HTTP ${res.status}）を返しました`);
 }

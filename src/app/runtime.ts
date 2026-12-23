@@ -11,6 +11,7 @@ import {GuildSettings} from '../platform/guild-settings.js';
 import type {AccessDeps} from '../domains/access/deps.js';
 import {installGuildGuard} from '../domains/access/guild-guard.js';
 import {isAllowlistEmpty} from '../domains/access/access.js';
+import {HeartbeatSender} from '../surfaces/notify/heartbeat.js';
 
 /**
  * 🧹 1体分の実行時依存と停止口
@@ -72,6 +73,7 @@ export function createBotRuntime(
   let stopGuildGuard: (() => void) | null = null;
   let presence: PresenceCycle | null = null;
   let health: HealthMonitor | null = null;
+  let heartbeat: HeartbeatSender | null = null;
   try {
     client = new Client(clientOptions);
 
@@ -118,6 +120,28 @@ export function createBotRuntime(
     });
     health.start();
 
+    let shardConnected = false;
+    heartbeat = new HeartbeatSender({
+      botId,
+      baseUrl: config.siteApiBaseUrl,
+      secret: config.siteHeartbeatSecret,
+      isReady: () => shardConnected && readyClient.isReady(),
+    });
+    const heartbeatSender = heartbeat;
+    client.on(Events.ShardReady, () => {
+      shardConnected = true;
+      heartbeatSender.start();
+    });
+    client.on(Events.ShardResume, () => {
+      shardConnected = true;
+    });
+    client.on(Events.ShardDisconnect, () => {
+      shardConnected = false;
+    });
+    if (heartbeatSender.enabled) {
+      logger.info('heartbeat_enabled', {bot_id: botId});
+    }
+
     client.once(Events.ClientReady, ready => {
       logger.info('bot_ready', {bot_id: botId, user: ready.user.tag});
       void bus.emit('bot.ready', {botId});
@@ -127,9 +151,11 @@ export function createBotRuntime(
     let stopPromise: Promise<void> | null = null;
     const runtimeClient = client;
     const runtimeHealth = health;
+    const runtimeHeartbeat = heartbeat;
     const runtimeStopGuildGuard = stopGuildGuard;
     const stop = (): Promise<void> => {
       stopPromise ??= (async () => {
+        await runCleanup(botId, 'heartbeat', () => runtimeHeartbeat?.stop());
         await runCleanup(botId, 'health', () => runtimeHealth.stop());
         await runCleanup(botId, 'presence', () => presenceCycle.stop());
         await runCleanup(botId, 'guild_guard', runtimeStopGuildGuard);
@@ -166,6 +192,7 @@ export function createBotRuntime(
     };
   } catch (error) {
     for (const teardown of [
+      () => heartbeat?.stop(),
       () => health?.stop(),
       () => presence?.stop(),
       stopGuildGuard,

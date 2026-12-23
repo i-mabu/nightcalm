@@ -6,6 +6,7 @@ import type {
   Interaction,
 } from 'discord.js';
 import type {BotId} from '../../platform/config.js';
+import type {GuildSettings} from '../../platform/guild-settings.js';
 import {logCommandExecution, logger} from '../../platform/logger.js';
 import type {ReadAloudVoiceService} from './service.js';
 import {PRIVATE_BOT_MESSAGE} from '../../domains/access/access.js';
@@ -22,7 +23,7 @@ import {errorMessage} from '../shared/shared.js';
 /**
  * 🤖 読み上げBotの配線材料
  * botId はログの識別用、client はイベント購読先、service は接続・読み上げ・
- * 文字起こしの実処理を持つ。月結・言ノ葉・紡言で同じ配線を共用する。
+ * 文字起こしの実処理を持つ。settings は役職判定用で、未指定なら従来の管理権限判定に倒す。
  */
 export interface ReadAloudDeps {
   botId: BotId;
@@ -30,6 +31,8 @@ export interface ReadAloudDeps {
   client: Client;
 
   service: ReadAloudVoiceService;
+
+  settings?: GuildSettings;
 }
 
 /**

@@ -171,22 +171,21 @@ test('buildGuildsReport: 許可・ブラックリスト・参加中未許可を�
   }
 });
 
-test('definitions: 管理専用コマンドだけ default_member_permissions が付く', () => {
-  const manageGuild = '32';
+test('definitions: 役職保持者にも見えるよう default_member_permissions は付けない', () => {
   for (const command of BACKSTAGE_COMMANDS) {
-    assert.equal(command.default_member_permissions, manageGuild, command.name);
+    assert.equal(command.default_member_permissions, undefined, command.name);
   }
   const general = buildGeneralCommands();
   const byName = new Map(general.map(command => [command.name, command]));
+  assert.equal(byName.get('role-panel')!.default_member_permissions, undefined);
   assert.equal(
-    byName.get('role-panel')!.default_member_permissions,
-    manageGuild,
+    byName.get('staff-roles')!.default_member_permissions,
+    undefined,
   );
-
   assert.equal(byName.get('owner')!.default_member_permissions, undefined);
   assert.equal(byName.get('ping')!.default_member_permissions, undefined);
 
-  assert.equal(general.length, 18);
+  assert.equal(general.length, 19);
   assert.ok(!byName.has('features'));
 });
 

@@ -79,7 +79,12 @@ export async function startReadAloudBot(
       synthesizer,
       transcriber,
     });
-    registerReadAloudEvents({botId, client, service});
+    registerReadAloudEvents({
+      botId,
+      client,
+      service,
+      settings: runtime.accessDeps.settings,
+    });
     runtime.onStop(() => service.leaveAll());
 
     installCommandSync(client, botId, READ_ALOUD_COMMANDS);

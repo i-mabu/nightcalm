@@ -5,6 +5,7 @@ import {
   SiteNotifyPoller,
   fetchSiteNotifyPage,
   formatSiteNotification,
+  shouldNotifySiteItem,
 } from '../../surfaces/notify/site-notify.js';
 import type {SiteNotifyDeps} from '../../surfaces/notify/site-notify.js';
 import {createBotRuntime, installCommandSync, loginBot} from '../runtime.js';
@@ -43,6 +44,7 @@ export async function startTsuyuBot(config: Config): Promise<BotHandle> {
         getCursor: kind => store.getSiteNotifyCursor(kind),
         setCursor: (kind, lastId) => store.setSiteNotifyCursor(kind, lastId),
         notify: async (kind, item) => {
+          if (!shouldNotifySiteItem(kind, item)) return;
           const channel = await readyClient.channels.fetch(siteNotifyChannelId);
           if (
             channel === null ||

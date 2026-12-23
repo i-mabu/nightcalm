@@ -7,18 +7,18 @@ import {
   resolveGameConfig,
   type GameConfig,
 } from '../../domains/economy/game.js';
+import {errorMessage, expectedGameErrorMessage} from '../shared/shared.js';
 import {
-  errorMessage,
-  expectedGameErrorMessage,
-  hasServerAdminPermission,
-} from '../shared/shared.js';
+  canUseStaffOperation,
+  staffPermissionMessage,
+} from '../shared/staff-roles.js';
 import {auditAdminAction} from '../shared/audit.js';
 import {replyEphemeral} from '../shared/reply.js';
 import {addGuildRole} from '../shared/discord-ops.js';
 
 /**
  * 🤖 ポイント経済コマンドの応答
- * game-config と shop add は管理権限を要求し、それ以外は全メンバーが使える。
+ * game-config と shop add は近侍・月主の役職を要求し、それ以外は全メンバーが使える。
  * おみくじ・抽選・購入は interaction.id を冪等キーにし、購入後のロール付与に失敗した場合は再実行で無償に再試行できる。
  */
 export async function handlePointsCommand(
@@ -42,12 +42,9 @@ export async function handlePointsCommand(
     (name === 'shop' && interaction.options.getSubcommand() === 'add');
   if (
     isAdminOp &&
-    !hasServerAdminPermission(interaction.memberPermissions?.bitfield)
+    !canUseStaffOperation(deps.settings, guildId, interaction, 4)
   ) {
-    await replyEphemeral(
-      interaction,
-      'この操作には「管理者」または「サーバー管理」権限が必要です。',
-    );
+    await replyEphemeral(interaction, staffPermissionMessage(4));
     return true;
   }
 

@@ -5,6 +5,11 @@ import {truncateLines} from '../../platform/text.js';
 import type {ReadAloudSettings} from './settings.js';
 import type {ReadAloudVoiceService} from './service.js';
 import {errorMessage, hasServerAdminPermission} from '../shared/shared.js';
+import type {GuildSettings} from '../../platform/guild-settings.js';
+import {
+  canUseStaffOperation,
+  staffPermissionMessage,
+} from '../shared/staff-roles.js';
 
 /**
  * 🤖 読み上げコマンドの依存
@@ -13,6 +18,8 @@ import {errorMessage, hasServerAdminPermission} from '../shared/shared.js';
  */
 export interface ReadAloudCommandDeps {
   service: ReadAloudVoiceService;
+
+  settings?: GuildSettings;
 }
 
 /**
@@ -43,8 +50,20 @@ export function userErrorSummary(error: unknown): string {
  */
 export const NO_MENTIONS = Object.freeze({parse: Object.freeze([] as never[])});
 
-function hasManageGuild(command: ChatInputCommandInteraction): boolean {
-  return hasServerAdminPermission(command.memberPermissions?.bitfield);
+function canUseStaff(
+  deps: ReadAloudCommandDeps,
+  command: ChatInputCommandInteraction,
+  requiredRank: number,
+): boolean {
+  if (!deps.settings) {
+    return hasServerAdminPermission(command.memberPermissions?.bitfield);
+  }
+  return canUseStaffOperation(
+    deps.settings,
+    command.guildId ?? '',
+    command,
+    requiredRank,
+  );
 }
 
 function formatSettings(
@@ -61,7 +80,7 @@ function formatSettings(
 
 /**
  * ⚙️ 読み上げ設定コマンドの応答
- * サーバー用は表示だけ全員に開き、変更とリセットはサーバー管理権限を要求する。
+ * サーバー用は表示だけ全員に開き、変更とリセットは近侍・月主の役職を要求する。
  * set は指定された項目だけを差分として渡し、1項目も無ければ変更せずに案内する。
  */
 export async function handleSettingsCommand(
@@ -76,10 +95,9 @@ export async function handleSettingsCommand(
   const sub = command.options.getSubcommand();
   const scopeLabel = scope === 'guild' ? 'サーバー' : 'あなた';
 
-  if (scope === 'guild' && sub !== 'show' && !hasManageGuild(command)) {
+  if (scope === 'guild' && sub !== 'show' && !canUseStaff(deps, command, 4)) {
     await command.reply({
-      content:
-        'この操作にはサーバー管理権限が必要です。サーバーの読み上げ設定は変更できませんでした。',
+      content: `${staffPermissionMessage(4)}サーバーの読み上げ設定は変更できませんでした。`,
       flags: MessageFlags.Ephemeral,
     });
     done(undefined, 'denied');
@@ -160,7 +178,7 @@ export async function handleSettingsCommand(
 
 /**
  * 🤖 読み上げ辞書コマンドの応答
- * 対象の既定は自分用で、サーバー用の登録と削除だけ管理権限を要求する。
+ * 対象の既定は自分用で、サーバー用の登録と削除だけ近侍・月主の役職を要求する。
  * 一覧は1900文字までに切り詰め、登録の失敗は要約した理由とともに本人だけへ返す。
  */
 export async function handleDictionaryCommand(
@@ -176,10 +194,9 @@ export async function handleDictionaryCommand(
   const scope: 'guild' | 'user' = target === 'guild' ? 'guild' : 'user';
   const scopeLabel = scope === 'guild' ? 'サーバー用' : '自分用';
 
-  if (scope === 'guild' && sub !== 'list' && !hasManageGuild(command)) {
+  if (scope === 'guild' && sub !== 'list' && !canUseStaff(deps, command, 4)) {
     await command.reply({
-      content:
-        'この操作にはサーバー管理権限が必要です。サーバー用辞書は変更できませんでした。',
+      content: `${staffPermissionMessage(4)}サーバー用辞書は変更できませんでした。`,
       flags: MessageFlags.Ephemeral,
     });
     done(undefined, 'denied');
@@ -250,7 +267,7 @@ export async function handleDictionaryCommand(
 
 /**
  * 🤖 文字起こしコマンドの応答
- * status は誰でも見られ、開始と停止はサーバー管理権限を要求する。投稿先の指定が無ければ
+ * status は誰でも見られ、開始と停止は夜衛以上の役職を要求する。投稿先の指定が無ければ
  * 実行したチャンネルを使い、開始は接続待ちがあるため先に defer してから結果を書き換える。
  */
 export async function handleTranscribeCommand(
@@ -278,10 +295,9 @@ export async function handleTranscribeCommand(
     return;
   }
 
-  if (!hasManageGuild(command)) {
+  if (!canUseStaff(deps, command, 1)) {
     await command.reply({
-      content:
-        'この操作にはサーバー管理権限が必要です。文字起こしの開始と停止はできませんでした。',
+      content: `${staffPermissionMessage(1)}文字起こしの開始と停止はできませんでした。`,
       flags: MessageFlags.Ephemeral,
     });
     done(undefined, 'denied');

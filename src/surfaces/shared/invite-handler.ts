@@ -18,7 +18,8 @@ import {
 import {logger} from '../../platform/logger.js';
 import type {InviteLinkRecord} from '../../platform/database/invites.js';
 import type {GuildDeps} from './deps.js';
-import {errorMessage, hasServerAdminPermission} from './shared.js';
+import {errorMessage} from './shared.js';
+import {canUseStaffOperation, staffPermissionMessage} from './staff-roles.js';
 import {
   inviteCreatedEmbed,
   inviteUrl,
@@ -50,10 +51,17 @@ function canCreateInvite(
   );
 }
 
-function canManageGuild(
+function canUseInviteOperation(
+  deps: GuildDeps,
   interaction: ChatInputCommandInteraction | ButtonInteraction,
+  requiredRank: number,
 ): boolean {
-  return hasServerAdminPermission(interaction.memberPermissions?.bitfield);
+  return canUseStaffOperation(
+    deps.settings,
+    interaction.guildId ?? '',
+    interaction,
+    requiredRank,
+  );
 }
 
 /**
@@ -329,7 +337,8 @@ export async function handleInviteCommand(
     const stats = deps.store.inviteStats(guildId, target.id);
 
     const canSeeLink =
-      target.id === interaction.user.id || canManageGuild(interaction);
+      target.id === interaction.user.id ||
+      canUseInviteOperation(deps, interaction, 1);
     const link = canSeeLink
       ? deps.store.getInviteLinkByOwner(guildId, target.id)
       : null;
@@ -350,11 +359,8 @@ export async function handleInviteCommand(
   }
 
   if (sub === 'recent') {
-    if (!canManageGuild(interaction)) {
-      await replyEphemeral(
-        interaction,
-        'この操作には「管理者」または「サーバー管理」権限が必要です。',
-      );
+    if (!canUseInviteOperation(deps, interaction, 1)) {
+      await replyEphemeral(interaction, staffPermissionMessage(1));
       return true;
     }
     await interaction.reply({
@@ -365,11 +371,8 @@ export async function handleInviteCommand(
   }
 
   if (sub === 'panel') {
-    if (!canManageGuild(interaction)) {
-      await replyEphemeral(
-        interaction,
-        'この操作には「管理者」または「サーバー管理」権限が必要です。',
-      );
+    if (!canUseInviteOperation(deps, interaction, 4)) {
+      await replyEphemeral(interaction, staffPermissionMessage(4));
       return true;
     }
     const channelOption = interaction.options.getChannel('channel');
