@@ -20,9 +20,7 @@ import {PRIVATE_BOT_MESSAGE} from '../../domains/access/access.js';
 import {logger} from '../../platform/logger.js';
 
 /**
- * ------------------
- * 振り分け結果の区分
- * ------------------
+ * 📌 振り分け結果の区分
  * ok は処理済み、denied は理由を返して拒否、silent は返信せず退出だけした場合、
  * ignored はどのハンドラーも引き受けなかった場合を表す。
  */
@@ -68,9 +66,7 @@ async function denyIfNotAllowed(
 }
 
 /**
- * ------------------
- * 星燈コマンドの振り分け順序
- * ------------------
+ * 🤖 星燈コマンドの振り分け順序
  * ブロック済みサーバーでは無言で退出し、owner は許可リスト判定より先にオーナー本人かだけを見る。
  * 影縫へ移ったコマンドは案内して断り、管理系コマンドは権限確認を通してから各ハンドラーを順に試す。
  */
@@ -136,9 +132,7 @@ export async function dispatchCommand(
   try {
     subcommandName = interaction.options.getSubcommand();
   } catch {
-    // ------------------
-    // サブコマンド無しは例外になるため空文字で代替する
-    // ------------------
+    // ⚠️ サブコマンド無しは例外になるため空文字で代替する
     // 管理系判定 isAdminCommand はサブコマンド名も見るため、取得できない場合は
     // コマンド名だけで判定できるよう空文字に倒す。
     subcommandName = '';
@@ -171,9 +165,7 @@ export async function dispatchCommand(
 }
 
 /**
- * ------------------
- * 影縫コマンドの振り分け順序
- * ------------------
+ * 🤖 影縫コマンドの振り分け順序
  * 裏方コマンドとゲーム管理コマンド以外は受け付けず、全コマンドにサーバー管理権限を要求する。
  * game-config は points 側、vc-auto は vc-auto 側のハンドラーへ名前で直接振り分ける。
  */

@@ -40,9 +40,7 @@ interface GuildVoiceSession {
 }
 
 /**
- * ------------------
- * 音声サービスの依存一式
- * ------------------
+ * 🔊 音声サービスの依存一式
  * store は設定・辞書・許可判定、synthesizer はキャッシュ付き合成を受け持つ。
  * transcriber が null の構成では文字起こしだけが使えず、読み上げは通常どおり動く。
  */
@@ -59,9 +57,7 @@ export interface ReadAloudServiceDeps {
 const MAX_SPEECH_CHARS = 5_000;
 
 /**
- * ------------------
- * サーバー別ボイスセッションの統括
- * ------------------
+ * 📌 サーバー別ボイスセッションの統括
  * サーバーごとに接続・再生・キューを1組だけ持ち、join と leave はサーバー単位で直列化する。
  * 設定と辞書は投入時ではなく再生直前に解決するため、待ち行列の間に変えた設定も次の1件から効く。
  */
@@ -212,9 +208,7 @@ export class ReadAloudVoiceService {
       if (found)
         return `${found.character}（${found.style}）［ID：${speakerId}］`;
     } catch {
-      // ------------------
-      // 話者一覧を引けなくても設定表示は止めず、IDだけの表示に倒す
-      // ------------------
+      // ⚙️ 話者一覧を引けなくても設定表示は止めず、IDだけの表示に倒す
     }
     return `ID：${speakerId}`;
   }

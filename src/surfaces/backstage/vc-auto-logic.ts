@@ -2,9 +2,7 @@ import {getSetting} from '../../platform/guild-settings.js';
 import type {GuildSettingsMap} from '../../platform/guild-settings.js';
 
 /**
- * ------------------
- * 一時VCロビー登録の保存形
- * ------------------
+ * 📁 一時VCロビー登録の保存形
  * lobby_id のボイスチャンネル参加を起点に、category_id 配下へ一時VCを作る。
  * mode が numbered の場合は base_name を採番の基礎名とし、
  * target_category_id は解決済みの生成先カテゴリーを覚えるための任意項目とする。
@@ -21,9 +19,7 @@ export interface VcAutoLobby {
 }
 
 /**
- * ------------------
- * 生成済み一時VCの保存形
- * ------------------
+ * 📁 生成済み一時VCの保存形
  * channel_id は生成した一時VC、owner_id は参加して生成を起こしたメンバーを表す。
  * 空室判定と掃除はこの一覧を正とする。
  */
@@ -33,9 +29,7 @@ export interface VcAutoTemp {
 }
 
 /**
- * ------------------
- * ユーザー名方式の一時VC名
- * ------------------
+ * 👤 ユーザー名方式の一時VC名
  * 表示名の空白を畳んで80コードポイントまでに切り、「<名前>のVC」とする。
  * 名前が空なら「専用VC」とする。
  */
@@ -76,9 +70,7 @@ function kanjiBelowMan(value: number): string {
 }
 
 /**
- * ------------------
- * 採番用漢数字への変換
- * ------------------
+ * 🔧 採番用漢数字への変換
  * 正の整数を大字（壱・弐・拾・百・千・万）で表し、1万以上は万の位まで組み立てる。0以下・
  * 非整数・1億以上は十進表記のまま返す。
  */
@@ -94,9 +86,7 @@ export function toKanjiNumeral(value: number): string {
 }
 
 /**
- * ------------------
- * ロビー名からの宴名導出
- * ------------------
+ * 📌 ロビー名からの宴名導出
  * 「〇〇の門」で終わるロビー名から「〇〇の宴」を導き、接尾辞が無い、
  * または頭が空の場合は null を返して採番方式の登録を止める。
  */
@@ -109,9 +99,7 @@ export function deriveBanquetBaseName(lobbyName: string): string | null {
 }
 
 /**
- * ------------------
- * 採番方式の一時VC名
- * ------------------
+ * 📌 採番方式の一時VC名
  * 基礎名の後ろに中黒と漢数字の番号を付け、「〇〇の宴・壱」の形にする。
  * 番号の漢字化は toKanjiNumeral に委ねる。
  */
@@ -123,9 +111,7 @@ export function numberedVoiceChannelName(
 }
 
 /**
- * ------------------
- * ロビー別採番カウンタの保存形
- * ------------------
+ * 📁 ロビー別採番カウンタの保存形
  * ロビーIDごとに最後に使った番号を保持する。番号は再利用しないため、
  * 一時VCが消えてもカウンタは戻さない。
  */
@@ -134,9 +120,7 @@ export interface VcAutoCounters {
 }
 
 /**
- * ------------------
- * ロビーの次番号の払い出し
- * ------------------
+ * 📌 ロビーの次番号の払い出し
  * 現在値が正の整数でなければ0とみなし、1増やした番号と更新後のカウンタ全体を返す。
  * 引数のカウンタ自体は書き換えず、保存は呼び出し側が行う。
  */
@@ -162,9 +146,7 @@ function stringField(record: Record<string, unknown>, key: string): string {
 }
 
 /**
- * ------------------
- * 保存済みロビー一覧の検証付き読み取り
- * ------------------
+ * 🧪 保存済みロビー一覧の検証付き読み取り
  * 配列でない保存値は空一覧とし、lobby_id の無い要素や文字列でない項目は落とす。mode・
  * base_name・target_category_id は文字列で入っている場合だけ残す。
  */
@@ -191,9 +173,7 @@ export function parseVcAutoLobbies(value: unknown): VcAutoLobby[] {
 }
 
 /**
- * ------------------
- * 保存済み一時VC一覧の検証付き読み取り
- * ------------------
+ * 🧪 保存済み一時VC一覧の検証付き読み取り
  * 配列でない保存値は空一覧とし、
  * channel_id と owner_id の両方が文字列で揃った要素だけを残す。
  */
@@ -211,9 +191,7 @@ export function parseVcAutoTemps(value: unknown): VcAutoTemp[] {
 }
 
 /**
- * ------------------
- * 保存済み採番カウンタの検証付き読み取り
- * ------------------
+ * 🧪 保存済み採番カウンタの検証付き読み取り
  * オブジェクトでない保存値は空とし、正の整数の値だけをロビー別カウンタとして残す。
  */
 export function parseVcAutoCounters(value: unknown): VcAutoCounters {
@@ -228,9 +206,7 @@ export function parseVcAutoCounters(value: unknown): VcAutoCounters {
 }
 
 /**
- * ------------------
- * サーバー設定からのロビー一覧取得
- * ------------------
+ * ⚙️ サーバー設定からのロビー一覧取得
  * 設定 vcauto.lobbies を検証付きで読み、壊れた保存値でも空一覧として扱える形で返す。
  */
 export function lobbiesOf(settings: GuildSettingsMap): VcAutoLobby[] {
@@ -240,9 +216,7 @@ export function lobbiesOf(settings: GuildSettingsMap): VcAutoLobby[] {
 }
 
 /**
- * ------------------
- * サーバー設定からの一時VC一覧取得
- * ------------------
+ * ⚙️ サーバー設定からの一時VC一覧取得
  * 設定 vcauto.temps を検証付きで読み、掃除や空室判定がそのまま使える形で返す。
  */
 export function tempsOf(settings: GuildSettingsMap): VcAutoTemp[] {
@@ -250,9 +224,7 @@ export function tempsOf(settings: GuildSettingsMap): VcAutoTemp[] {
 }
 
 /**
- * ------------------
- * サーバー設定からの採番カウンタ取得
- * ------------------
+ * ⚙️ サーバー設定からの採番カウンタ取得
  * 設定 vcauto.counters を検証付きで読み、次番号の払い出しに使える形で返す。
  */
 export function countersOf(settings: GuildSettingsMap): VcAutoCounters {

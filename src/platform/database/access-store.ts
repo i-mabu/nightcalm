@@ -2,9 +2,7 @@ import type {DbContext} from './context.js';
 import {requireNonEmpty} from './shared.js';
 
 /**
- * ------------------
- * 許可サーバー一覧の1件
- * ------------------
+ * 📌 許可サーバー一覧の1件
  * trusted_guilds の行に is_configured を添えた形で、環境変数由来の許可は added_by と created_at が空文字列になる。
  */
 export interface AllowedGuildEntry {
@@ -16,9 +14,7 @@ export interface AllowedGuildEntry {
 }
 
 /**
- * ------------------
- * 遮断サーバー一覧の1件
- * ------------------
+ * 📌 遮断サーバー一覧の1件
  * blocked_guilds の行そのもので、reason と added_by は未記録なら空文字列である。
  */
 export interface BlockedGuildEntry {
@@ -29,9 +25,7 @@ export interface BlockedGuildEntry {
 }
 
 /**
- * ------------------
- * サーバー許可の判定
- * ------------------
+ * 📌 サーバー許可の判定
  * 環境変数の許可リストにあれば遮断登録より優先して許可し、次に遮断を、最後に trusted_guilds 登録を見る。
  * どこにも無ければ不許可で、例外は投げない。
  */
@@ -51,9 +45,7 @@ export function isAllowedGuild(
 }
 
 /**
- * ------------------
- * 許可サーバーの一覧
- * ------------------
+ * 📌 許可サーバーの一覧
  * 環境変数由来を先頭に並べ、続けて trusted_guilds のうち重複と遮断済みを除いた分を guild_id 順に足す。
  */
 export function listAllowedGuilds(
@@ -83,9 +75,7 @@ export function listAllowedGuilds(
 }
 
 /**
- * ------------------
- * 許可サーバーの追加
- * ------------------
+ * 📌 許可サーバーの追加
  * trusted_guilds へ1行入れ、実際に追加できた場合だけ true を返す。
  * 環境変数で既に許可済み、登録済み、遮断中のいずれかなら false で、遮断は解除しない。
  */
@@ -110,9 +100,7 @@ export function addAllowedGuild(
 }
 
 /**
- * ------------------
- * 許可サーバーの削除
- * ------------------
+ * 📌 許可サーバーの削除
  * trusted_guilds から消し、行が消えた場合だけ true を返す。
  * 環境変数由来の許可はここでは消せず、その場合は false になる。
  */
@@ -129,9 +117,7 @@ export function removeAllowedGuild(
 }
 
 /**
- * ------------------
- * サーバー遮断の判定
- * ------------------
+ * 📌 サーバー遮断の判定
  * blocked_guilds に行があるかどうかだけを見て、許可リストとの優先関係は判定しない。
  */
 export function isBlockedGuild(ctx: DbContext, guildId: string): boolean {
@@ -142,9 +128,7 @@ export function isBlockedGuild(ctx: DbContext, guildId: string): boolean {
 }
 
 /**
- * ------------------
- * 遮断サーバーの一覧
- * ------------------
+ * 📌 遮断サーバーの一覧
  * blocked_guilds の全行を guild_id 昇順で返す。
  */
 export function listBlockedGuilds(ctx: DbContext): BlockedGuildEntry[] {
@@ -156,9 +140,7 @@ export function listBlockedGuilds(ctx: DbContext): BlockedGuildEntry[] {
 }
 
 /**
- * ------------------
- * サーバーの遮断登録
- * ------------------
+ * 📌 サーバーの遮断登録
  * blocked_guilds へ upsert し、既存行は reason と added_by を上書きして created_at を保つ。
  * 環境変数で許可済みのサーバーは遮断できず false を返し、それ以外は登録の成否によらず true である。
  * trusted_guilds の行は消さないが、判定では遮断が優先する。
@@ -184,9 +166,7 @@ export function blockGuild(
 }
 
 /**
- * ------------------
- * サーバー遮断の解除
- * ------------------
+ * 📌 サーバー遮断の解除
  * blocked_guilds から消し、行が消えた場合だけ true を返す。許可登録は復活させない。
  */
 export function unblockGuild(ctx: DbContext, guildId: string): boolean {

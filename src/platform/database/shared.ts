@@ -1,9 +1,7 @@
 import type {DbContext} from './context.js';
 
 /**
- * ------------------
- * 即時書き込み取引
- * ------------------
+ * 📁 即時書き込み取引
  * BEGIN IMMEDIATE 相当で書き込みロックを先に取り、fn の例外時は全体をロールバックする。
  * 読み取り後に書き込む競合を避けるため、残高や在庫を触る処理はこの境界の中で完結させる。
  */
@@ -12,9 +10,7 @@ export function writeTransaction<T>(ctx: DbContext, fn: () => T): T {
 }
 
 /**
- * ------------------
- * 取得件数上限の丸め
- * ------------------
+ * 📌 取得件数上限の丸め
  * limit が未指定・非有限なら fallback を返し、それ以外は1以上 max 以下へ切り詰める。
  * 小数は切り捨て、0や負数は1になる。
  */
@@ -28,9 +24,7 @@ export function clampLimit(
 }
 
 /**
- * ------------------
- * 必須文字列の検査
- * ------------------
+ * 📌 必須文字列の検査
  * 空白だけの値も未入力として例外にし、エラーメッセージには引数名だけを出す。
  */
 export function requireNonEmpty(value: string, name: string): void {
@@ -40,9 +34,7 @@ export function requireNonEmpty(value: string, name: string): void {
 }
 
 /**
- * ------------------
- * 安全な整数の検査
- * ------------------
+ * 📌 安全な整数の検査
  * Number.isSafeInteger を満たさない値を例外にし、金額や回数への小数・巨大数の混入を防ぐ。
  */
 export function requireInteger(value: number, name: string): void {
@@ -52,9 +44,7 @@ export function requireInteger(value: number, name: string): void {
 }
 
 /**
- * ------------------
- * LIKE パターンの無害化
- * ------------------
+ * 📌 LIKE パターンの無害化
  * バックスラッシュ・%・_ の前にバックスラッシュを置き、ESCAPE 指定と組み合わせて部分一致を防ぐ。
  */
 export function escapeLikePattern(value: string): string {
@@ -62,9 +52,7 @@ export function escapeLikePattern(value: string): string {
 }
 
 /**
- * ------------------
- * 保存済み結果 JSON の復元
- * ------------------
+ * 📁 保存済み結果 JSON の復元
  * 冪等再実行用に保存した結果文字列をオブジェクトとして復元する。
  * JSON として壊れている、または配列・null・プリミティブなら、保存データ破損として例外にする。
  */
@@ -85,9 +73,7 @@ export function parseSavedJson(
 }
 
 /**
- * ------------------
- * 保存済み結果からの数値取り出し
- * ------------------
+ * 📁 保存済み結果からの数値取り出し
  * 指定キーが有限数でなければ保存データ破損として例外にし、欠けた値を0で補わない。
  */
 export function savedNumber(
@@ -103,9 +89,7 @@ export function savedNumber(
 }
 
 /**
- * ------------------
- * 保存済み結果からの文字列取り出し
- * ------------------
+ * 📁 保存済み結果からの文字列取り出し
  * 指定キーが文字列でなければ保存データ破損として例外にし、空文字列はそのまま返す。
  */
 export function savedString(
@@ -121,9 +105,7 @@ export function savedString(
 }
 
 /**
- * ------------------
- * 保存済み結果からの真偽値取り出し
- * ------------------
+ * 📁 保存済み結果からの真偽値取り出し
  * 指定キーが真偽値でなければ保存データ破損として例外にし、truthy な値への読み替えはしない。
  */
 export function savedBoolean(
@@ -139,9 +121,7 @@ export function savedBoolean(
 }
 
 /**
- * ------------------
- * 保存済み結果からの入れ子取り出し
- * ------------------
+ * 📁 保存済み結果からの入れ子取り出し
  * 指定キーが null でない非配列オブジェクトでなければ例外にし、内部項目の検査は呼び出し側に残す。
  */
 export function savedRecord(

@@ -25,9 +25,7 @@ function recordedVersions(db: Database.Database): Set<number> {
 }
 
 /**
- * ------------------
- * 未適用 migration の適用
- * ------------------
+ * 📌 未適用 migration の適用
  * 全件適用済みなら書き込み取引を開かず空配列を返し、他接続のロック中でも起動を妨げない。
  * 未適用分は1つの即時取引でまとめて適用し、途中で失敗したら schema_migrations の記録ごと戻る。
  * 冪等でない version 3・4 は記録済みなら再実行せず、それ以外は IF NOT EXISTS 前提で毎回流して記録を補い、戻り値には今回新たに記録した version だけを含める。
@@ -72,9 +70,7 @@ export function runMigrations(
 }
 
 /**
- * ------------------
- * 適用済み migration の一覧
- * ------------------
+ * 📌 適用済み migration の一覧
  * schema_migrations が無い DB では空配列を返し、あれば version 昇順に適用時刻付きで返す。
  */
 export function listAppliedMigrations(

@@ -1,6 +1,4 @@
--- ------------------
--- 001 初期スキーマ
--- ------------------
+-- 🗄️ 001 初期スキーマ
 -- Bot・サーバー・ユーザー、各種設定、辞書、監査、セッション、受信箱、ワーカー、操作記録の基盤17テーブルと索引を作る。
 -- 全て IF NOT EXISTS のため、既存テーブルとそのデータには触れない。
 
@@ -9,9 +7,7 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
     applied_at TEXT NOT NULL
 );
 
--- ------------------
--- 登録対象（Bot・サーバー・ユーザー）
--- ------------------
+-- 🤖 登録対象（Bot・サーバー・ユーザー）
 CREATE TABLE IF NOT EXISTS bots (
     bot_id TEXT PRIMARY KEY,
     display_name TEXT NOT NULL,
@@ -32,9 +28,7 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TEXT NOT NULL
 );
 
--- ------------------
--- 設定の保存先（サーバー・ユーザー・辞書・音声）
--- ------------------
+-- ⚙️ 設定の保存先（サーバー・ユーザー・辞書・音声）
 CREATE TABLE IF NOT EXISTS guild_settings (
     guild_id TEXT PRIMARY KEY REFERENCES guilds(guild_id),
     settings_json TEXT NOT NULL DEFAULT '{}',
@@ -66,9 +60,7 @@ CREATE TABLE IF NOT EXISTS audio_engine_settings (
     updated_at TEXT NOT NULL
 );
 
--- ------------------
--- 冪等キーと Gateway セッション
--- ------------------
+-- 📌 冪等キーと Gateway セッション
 CREATE TABLE IF NOT EXISTS event_idempotency_keys (
     handler_key TEXT NOT NULL,
     idempotency_key TEXT NOT NULL,
@@ -87,9 +79,7 @@ CREATE TABLE IF NOT EXISTS gateway_sessions (
     updated_at TEXT NOT NULL
 );
 
--- ------------------
--- イベント受信箱とデッドレター
--- ------------------
+-- 🎯 イベント受信箱とデッドレター
 CREATE TABLE IF NOT EXISTS event_inbox (
     event_id TEXT PRIMARY KEY,
     correlation_id TEXT NOT NULL,
@@ -123,9 +113,7 @@ CREATE TABLE IF NOT EXISTS event_dead_letters (
     created_at TEXT NOT NULL
 );
 
--- ------------------
--- ワーカー実体と Discord 操作記録
--- ------------------
+-- 🤖 ワーカー実体と Discord 操作記録
 CREATE TABLE IF NOT EXISTS worker_instances (
     instance_id TEXT PRIMARY KEY,
     worker_id TEXT NOT NULL,
@@ -148,9 +136,7 @@ CREATE TABLE IF NOT EXISTS discord_operations (
     updated_at TEXT NOT NULL
 );
 
--- ------------------
--- 読み上げ設定・辞書項目・監査ログ
--- ------------------
+-- ⚙️ 読み上げ設定・辞書項目・監査ログ
 CREATE TABLE IF NOT EXISTS read_aloud_settings (
     scope TEXT NOT NULL,
     scope_id TEXT NOT NULL,

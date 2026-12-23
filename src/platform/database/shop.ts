@@ -17,9 +17,7 @@ import {
 import type {ShopItemRow, UserInventoryRow} from './rows.js';
 
 /**
- * ------------------
- * ショップ商品の定義
- * ------------------
+ * 🧩 ショップ商品の定義
  * itemId は英数字とハイフンのみ50文字まで、price は1以上のポイント価格である。
  * roleId は購入確定後に付与するロールで、販売可否の enabled はこの型に含めない。
  */
@@ -31,9 +29,7 @@ export interface ShopItem {
 }
 
 /**
- * ------------------
- * ショップ商品の登録・更新
- * ------------------
+ * 📌 ショップ商品の登録・更新
  * shop_items へ (guild_id, item_id) 主キーで upsert し、更新時は enabled を1へ戻して再販売にする。
  * created_at は初回値を保ち、名前は100コードポイントまで、価格は安全な正整数に限る。
  * 条件を満たさない商品定義は例外にし、既存行は変更しない。
@@ -72,9 +68,7 @@ export function upsertShopItem(
 }
 
 /**
- * ------------------
- * ショップ商品行の参照
- * ------------------
+ * 📌 ショップ商品行の参照
  * 販売停止中の商品も含めて行を返し、未登録の itemId は null になる。
  */
 export function getShopItem(
@@ -90,9 +84,7 @@ export function getShopItem(
 }
 
 /**
- * ------------------
- * 販売中商品の一覧
- * ------------------
+ * 📌 販売中商品の一覧
  * enabled が1の商品だけを item_id 昇順で ShopItem 形へ写して返す。
  */
 export function listShopItems(ctx: DbContext, guildId: string): ShopItem[] {
@@ -112,9 +104,7 @@ export function listShopItems(ctx: DbContext, guildId: string): ShopItem[] {
 }
 
 /**
- * ------------------
- * 商品の販売可否の切り替え
- * ------------------
+ * 📌 商品の販売可否の切り替え
  * enabled 列へ1または0を書く。対象商品が無くても例外にはならない。
  */
 export function setShopItemEnabled(
@@ -131,9 +121,7 @@ export function setShopItemEnabled(
 }
 
 /**
- * ------------------
- * 所持品行の参照
- * ------------------
+ * 📌 所持品行の参照
  * (guild_id, user_id, item_id) で user_inventory を引き、未所持なら null を返す。
  */
 export function getInventoryItem(
@@ -152,9 +140,7 @@ export function getInventoryItem(
 }
 
 /**
- * ------------------
- * 所持品の一覧
- * ------------------
+ * 📌 所持品の一覧
  * 対象メンバーの所持行を item_id 昇順で、ロール付与状態込みで返す。
  */
 export function listInventory(
@@ -170,9 +156,7 @@ export function listInventory(
 }
 
 /**
- * ------------------
- * ロール付与待ちの一覧
- * ------------------
+ * 📌 ロール付与待ちの一覧
  * 対象サーバーで role_status が pending の所持行を、購入時刻の昇順で返す。
  */
 export function listPendingRoleGrants(
@@ -187,9 +171,7 @@ export function listPendingRoleGrants(
 }
 
 /**
- * ------------------
- * 購入処理の結果
- * ------------------
+ * 🔧 購入処理の結果
  * 購入した商品と購入後のポイント残高、ロール付与が未完了かどうかを束ねる。
  * rolePending が true の間は、呼び出し側がロール付与と completeShopRoleGrant を担う。
  */
@@ -201,9 +183,7 @@ export interface BuyResult {
 }
 
 /**
- * ------------------
- * ショップ商品の購入
- * ------------------
+ * 📌 ショップ商品の購入
  * 即時取引の中で、所持品登録・台帳への減算・残高更新・結果保存をまとめて行う。
  * 同じ eventId の再実行は保存済み結果を返し、別サーバー・別メンバーの eventId 流用は例外にする。
  * 既に所持していて付与待ちなら課金せず rolePending の結果を返し、付与済み・販売停止・残高不足・商品不在はいずれも例外で取引をロールバックする。
@@ -313,9 +293,7 @@ export function buyShopItem(
 }
 
 /**
- * ------------------
- * ロール付与完了の記録
- * ------------------
+ * 📝 ロール付与完了の記録
  * pending の所持行を fulfilled へ移す。既に fulfilled なら成功として何もしない。
  * 所持行自体が無ければ例外にし、付与済みでない異常状態も例外で知らせる。
  */

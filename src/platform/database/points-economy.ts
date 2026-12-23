@@ -17,9 +17,7 @@ import type {
 } from './rows.js';
 
 /**
- * ------------------
- * ポイント操作の結果
- * ------------------
+ * 📌 ポイント操作の結果
  * balance は操作後の残高、earned は今回実際に増えた分で、付与されなかった場合は0である。
  */
 export interface PointResult {
@@ -28,9 +26,7 @@ export interface PointResult {
 }
 
 /**
- * ------------------
- * ポイント口座行の参照
- * ------------------
+ * 📌 ポイント口座行の参照
  * point_accounts の行をそのまま返し、口座が無いメンバーは null になる。
  */
 export function getPointAccountRow(
@@ -48,9 +44,7 @@ export function getPointAccountRow(
 }
 
 /**
- * ------------------
- * ポイント残高の参照
- * ------------------
+ * 📌 ポイント残高の参照
  * 口座が無いメンバーは残高0として扱い、null は返さない。
  */
 export function getPointBalance(
@@ -67,9 +61,7 @@ export function getPointBalance(
 }
 
 /**
- * ------------------
- * ポイント口座の一覧
- * ------------------
+ * 📌 ポイント口座の一覧
  * 対象サーバーの口座行を user_id 昇順で全件返す。残高0の口座も含む。
  */
 export function listPointAccounts(
@@ -82,9 +74,7 @@ export function listPointAccounts(
 }
 
 /**
- * ------------------
- * ポイント台帳の履歴
- * ------------------
+ * 📝 ポイント台帳の履歴
  * 対象メンバーの増減を新しい順に返し、同時刻は transaction_id の降順で並べる。
  * 上限は既定100件で、1000件を超える指定は1000件へ切り詰める。
  */
@@ -102,9 +92,7 @@ export function listPointLedger(
 }
 
 /**
- * ------------------
- * 冪等キーからの台帳参照
- * ------------------
+ * 📌 冪等キーからの台帳参照
  * event_key が一致する台帳行を返し、未記録のキーなら null になる。
  * 二重付与の判定と、eventId の所有者確認に使う。
  */
@@ -120,9 +108,7 @@ export function getPointLedgerByEventKey(
 }
 
 /**
- * ------------------
- * 保存済み実行結果の参照
- * ------------------
+ * 📁 保存済み実行結果の参照
  * star_feature_actions の行を返し、未実行の event_key なら null になる。
  */
 export function getStarFeatureAction(
@@ -137,9 +123,7 @@ export function getStarFeatureAction(
 }
 
 /**
- * ------------------
- * 実行結果の保存
- * ------------------
+ * 📁 実行結果の保存
  * resultJson がオブジェクトの JSON であることを確かめてから star_feature_actions へ入れる。
  * 同じ event_key が既にあれば主キー衝突で例外になり、上書きはしない。
  */
@@ -157,9 +141,7 @@ export function putStarFeatureAction(
 }
 
 /**
- * ------------------
- * eventId 所有者の確認
- * ------------------
+ * 🧪 eventId 所有者の確認
  * 台帳に同じ event_key があり、サーバーかメンバーが違えば流用として例外にする。
  * 台帳に記録が無い場合は素通しするため、結果保存だけがあるケースはここでは弾けない。
  */
@@ -179,9 +161,7 @@ export function assertSavedActionOwner(
 }
 
 /**
- * ------------------
- * 保存済み結果からの残高復元
- * ------------------
+ * 📁 保存済み結果からの残高復元
  * 保存 JSON の points から balance と earned を取り出し、欠けていれば破損として例外にする。
  */
 export function savedPointResult(
@@ -196,9 +176,7 @@ export function savedPointResult(
 }
 
 /**
- * ------------------
- * メッセージ報酬の付与
- * ------------------
+ * 📨 メッセージ報酬の付与
  * 即時取引の中で、冪等キー・クールダウン・UTC 日次上限を見てから台帳と口座を更新する。
  * 同じ eventId の再実行、クールダウン中、上限到達のいずれも例外にせず earned 0 で現在の残高を返す。
  * 上限に近い場合は付与量を残り枠まで切り詰め、別メンバーの eventId 流用だけは例外にする。
@@ -313,9 +291,7 @@ export function earnPoints(
 }
 
 /**
- * ------------------
- * ポイント抽選
- * ------------------
+ * 📌 ポイント抽選
  * 即時取引の中で参加費と賞金の差分を台帳へ1行で記録し、残高へ反映する。
  * 同じ eventId の再実行は保存済みの当落と残高を返し、再抽選はしない。
  * 口座が無い、または残高が参加費に満たない場合は例外にし、残高を添えて投げる場合がある。
@@ -396,9 +372,7 @@ export function drawLottery(
 }
 
 /**
- * ------------------
- * おみくじ結果の候補
- * ------------------
+ * 📌 おみくじ結果の候補
  * 大吉から凶までの6種を凍結済み配列で持ち、抽選はこの中から等確率で選ぶ。
  */
 export const OMIKUJI_RESULTS: readonly string[] = Object.freeze([
@@ -411,9 +385,7 @@ export const OMIKUJI_RESULTS: readonly string[] = Object.freeze([
 ] as const);
 
 /**
- * ------------------
- * おみくじ記録の参照
- * ------------------
+ * 📝 おみくじ記録の参照
  * 指定日の記録行を返し、その日に引いていなければ null になる。
  */
 export function getOmikujiDraw(
@@ -432,9 +404,7 @@ export function getOmikujiDraw(
 }
 
 /**
- * ------------------
- * おみくじ履歴の一覧
- * ------------------
+ * 📝 おみくじ履歴の一覧
  * 対象メンバーの記録を draw_date の降順で全件返す。
  */
 export function listOmikujiDraws(
@@ -450,9 +420,7 @@ export function listOmikujiDraws(
 }
 
 /**
- * ------------------
- * おみくじを引く
- * ------------------
+ * 📌 おみくじを引く
  * 即時取引の中で結果を決め、omikuji_draws・増減0の台帳行・結果保存をまとめて書く。
  * 同じ eventId の再実行は保存済みの結果を返し、その日に別 eventId で引くと例外になる。
  * 日付は UTC で判定するため、日本時間の深夜は前日分として数える場合がある。

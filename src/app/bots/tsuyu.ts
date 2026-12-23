@@ -11,9 +11,7 @@ import {createBotRuntime, installCommandSync, loginBot} from '../runtime.js';
 import type {BotHandle} from '../runtime.js';
 
 /**
- * ------------------
- * サイト通知ポーラーを抱える月結の起動
- * ------------------
+ * 📨 サイト通知ポーラーを抱える月結の起動
  * コマンドは空一覧で同期して既存登録を消し、Ready後にサイト連携の3設定がそろった場合だけ通知ポーラーを開始する。設定が欠けた場合は理由をログに残し、Bot自体はログインしたままにする。ポーラーの停止はruntimeの停止へ連動させる。
  */
 export async function startTsuyuBot(config: Config): Promise<BotHandle> {

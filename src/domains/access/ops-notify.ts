@@ -6,17 +6,13 @@ import {
 } from '../../platform/text.js';
 
 /**
- * ------------------
- * 退出理由を分ける通知種別
- * ------------------
+ * 📨 退出理由を分ける通知種別
  * unknown_guild_leftは許可の証跡が無いサーバー、blocked_guild_leftはブラックリスト登録済みサーバーからの退出を表す。文面の見出しとログのkindにそのまま使う。
  */
 export type OpsNotificationKind = 'unknown_guild_left' | 'blocked_guild_left';
 
 /**
- * ------------------
- * 通知に載せるサーバーの写し
- * ------------------
+ * 📨 通知に載せるサーバーの写し
  * 退出時点のサーバーIDを必須とし、名前・オーナーID・メンバー数は取得できない場合に省略できる。省略された項目や空の項目は、文面側で「不明」に落とす。
  */
 export interface GuildSnapshot {
@@ -27,9 +23,7 @@ export interface GuildSnapshot {
 }
 
 /**
- * ------------------
- * 種別と補足を加えた運用通知
- * ------------------
+ * 📨 種別と補足を加えた運用通知
  * GuildSnapshotへ退出種別を必須で足し、発生時刻と補足は任意とする。occurredAtが未指定、または不正な日付の場合は、文面の構築時点で現在時刻に置き換える。
  */
 export interface OpsNotification extends GuildSnapshot {
@@ -71,9 +65,7 @@ function singleLine(
   maxCodePoints: number,
 ): string | null {
   if (value === undefined) return null;
-  // ------------------
-  // 制御文字そのものを検出・除去する正規表現のため無効化する
-  // ------------------
+  // 📌 制御文字そのものを検出・除去する正規表現のため無効化する
   // eslint-disable-next-line no-control-regex
   const flattened = value.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim();
   return flattened.length === 0
@@ -88,9 +80,7 @@ function memberCountLabel(value: number | undefined): string {
 }
 
 /**
- * ------------------
- * Guildオブジェクトからの写し取り
- * ------------------
+ * 🎨 Guildオブジェクトからの写し取り
  * 名前・オーナーID・メンバー数をそのまま写し、整形や切り詰めは文面構築側へ任せる。Guildが手元にある退出検知時の入口。
  */
 export function snapshotFromGuild(guild: Guild): GuildSnapshot {
@@ -103,9 +93,7 @@ export function snapshotFromGuild(guild: Guild): GuildSnapshot {
 }
 
 /**
- * ------------------
- * コマンド実行文脈からの写し取り
- * ------------------
+ * 🤖 コマンド実行文脈からの写し取り
  * サーバー内で実行されていればGuildから写し、DMなどGuildが無い場合はguildIdだけ（無ければ空文字）を残す。
  */
 export function snapshotFromInteraction(
@@ -117,9 +105,7 @@ export function snapshotFromInteraction(
 }
 
 /**
- * ------------------
- * Webhook本文の組み立て
- * ------------------
+ * 📌 Webhook本文の組み立て
  * 制御文字を潰して1行化し、項目ごとに切り詰めたうえで全体を2000コードポイント以内に収める。発生時刻はAsia/Tokyoで表示し、補足が空ならその行自体を出さない。
  */
 export function buildOpsMessage(notification: OpsNotification): string {
@@ -137,9 +123,7 @@ export function buildOpsMessage(notification: OpsNotification): string {
 }
 
 /**
- * ------------------
- * 運用Webhookへの送信と失敗の握りつぶし
- * ------------------
+ * ⚠️ 運用Webhookへの送信と失敗の握りつぶし
  * Webhook未設定・HTTP失敗・通信例外のいずれでも例外を投げず、falseと警告ログで知らせる。送信は10秒で打ち切り、メンションは一切展開しない。
  */
 export async function notifyOps(args: {
@@ -169,9 +153,7 @@ export async function notifyOps(args: {
     try {
       await response.body?.cancel();
     } catch {
-      // ------------------
-      // 応答本文の破棄失敗は、送信成否の判定へ影響させない
-      // ------------------
+      // ⚠️ 応答本文の破棄失敗は、送信成否の判定へ影響させない
     }
     if (!response.ok) {
       logger.warn('ops_notification_failed', {

@@ -1,7 +1,5 @@
 /**
- * ------------------
- * ポイント精算対象のミニゲーム名
- * ------------------
+ * 📌 ポイント精算対象のミニゲーム名
  * GAME_POINT_RULESとGAME_DISPLAY_NAMESのキーとして使う識別子で、表示名とは分ける。ここに無いゲームは精算表にも載らない。
  */
 export type GameName =
@@ -16,17 +14,13 @@ export type GameName =
   | 'numberguess';
 
 /**
- * ------------------
- * 精算に使う勝敗区分
- * ------------------
+ * 📌 精算に使う勝敗区分
  * win・lose・drawに加え、スロットの3揃い専用のjackpotを持つ。ゲームによっては使わない区分がある。
  */
 export type GameOutcomeName = 'win' | 'lose' | 'draw' | 'jackpot';
 
 /**
- * ------------------
- * ゲーム×結果のポイント増減表
- * ------------------
+ * 📌 ゲーム×結果のポイント増減表
  * 正は付与、負は没収、0は増減なしを表す。定義の無い組み合わせはgamePointsが例外にするため、表に無い精算は静かに0にならない。
  */
 export const GAME_POINT_RULES: Readonly<
@@ -44,9 +38,7 @@ export const GAME_POINT_RULES: Readonly<
 };
 
 /**
- * ------------------
- * 増減表からの引き当て
- * ------------------
+ * 📌 増減表からの引き当て
  * 表に無いゲーム・結果の組み合わせは0でごまかさず例外にし、精算漏れを表面化させる。プロトタイプ由来のキーも、自前のプロパティでなければ弾く。
  */
 export function gamePoints(game: GameName, outcome: GameOutcomeName): number {
@@ -61,9 +53,7 @@ export function gamePoints(game: GameName, outcome: GameOutcomeName): number {
 }
 
 /**
- * ------------------
- * 利用者向けのゲーム表示名
- * ------------------
+ * 🎨 利用者向けのゲーム表示名
  * 識別子（GameName）から画面表示用の名前への対応表で、全ゲーム分を必須とする。
  */
 export const GAME_DISPLAY_NAMES: Readonly<Record<GameName, string>> = {
@@ -79,9 +69,7 @@ export const GAME_DISPLAY_NAMES: Readonly<Record<GameName, string>> = {
 };
 
 /**
- * ------------------
- * 差し替え可能な乱数源
- * ------------------
+ * 📌 差し替え可能な乱数源
  * 0以上1未満を返す前提の関数で、テストでは固定値を返す関数へ差し替える。範囲外や非有限の値は内部で丸めるため、抽選結果が範囲を外れない。
  */
 export type Rand = () => number;
@@ -97,9 +85,7 @@ function int(rand: Rand, maxExclusive: number): number {
 }
 
 /**
- * ------------------
- * 1〜6の出目比べ
- * ------------------
+ * 📌 1〜6の出目比べ
  * プレイヤーとBotがそれぞれ1回振り、大きい方をwin・lose、同値をdrawとする。乱数は2回消費する。
  */
 export function playDice(rand: Rand = Math.random): {
@@ -117,9 +103,7 @@ export function playDice(rand: Rand = Math.random): {
 }
 
 /**
- * ------------------
- * 表裏だけを返すコイントス
- * ------------------
+ * 📌 表裏だけを返すコイントス
  * 乱数が0.5未満なら表、以上なら裏を返す。予想との照合やポイントへの変換は呼び出し側で決める。
  */
 export function playCoin(rand: Rand = Math.random): '表' | '裏' {
@@ -127,17 +111,13 @@ export function playCoin(rand: Rand = Math.random): '表' | '裏' {
 }
 
 /**
- * ------------------
- * じゃんけんの手の識別子
- * ------------------
+ * 📌 じゃんけんの手の識別子
  * rock・paper・scissorsで手を表す。表示用の絵文字付き名前はRPS_NAMESに分ける。
  */
 export type RpsChoice = 'rock' | 'paper' | 'scissors';
 
 /**
- * ------------------
- * 絵文字付きの手の表示名
- * ------------------
+ * 🎨 絵文字付きの手の表示名
  * RpsChoiceから、利用者へ見せる絵文字付きの手の名前への対応表。
  */
 export const RPS_NAMES: Readonly<Record<RpsChoice, string>> = {
@@ -149,9 +129,7 @@ export const RPS_NAMES: Readonly<Record<RpsChoice, string>> = {
 const RPS_CHOICES: readonly RpsChoice[] = ['rock', 'paper', 'scissors'];
 
 /**
- * ------------------
- * Botの手を引いての勝敗判定
- * ------------------
+ * 🤖 Botの手を引いての勝敗判定
  * プレイヤーの手が3種以外なら例外にし、Botの手は乱数で均等に選ぶ。同手はdrawとし、勝ち手の組み合わせだけをwinとする。
  */
 export function playRps(
@@ -169,9 +147,7 @@ export function playRps(
 }
 
 /**
- * ------------------
- * 1〜13の大小当て
- * ------------------
+ * 📌 1〜13の大小当て
  * 先の数字と次の数字を独立に引き、同値なら予想によらずdrawとする。highは次が大きい場合、lowは次が小さい場合だけwinになる。
  */
 export function playHighLow(
@@ -188,9 +164,7 @@ export function playHighLow(
 }
 
 /**
- * ------------------
- * スロットの絵柄7種
- * ------------------
+ * 📌 スロットの絵柄7種
  * 3つのリールが共通で使う絵柄一覧で、各リールはこの中から均等に1つ選ぶ。「7️⃣」も他の絵柄と同じ扱いで、特別な配当は無い。
  */
 export const SLOT_SYMBOLS: readonly string[] = [
@@ -204,9 +178,7 @@ export const SLOT_SYMBOLS: readonly string[] = [
 ];
 
 /**
- * ------------------
- * 3リールの絵柄判定
- * ------------------
+ * 📌 3リールの絵柄判定
  * 3つ揃えば絵柄によらずjackpot、どれか2つが揃えばwin、それ以外はloseとする。乱数はリールごとに3回消費する。
  */
 export function playSlots(rand: Rand = Math.random): {
@@ -234,17 +206,13 @@ const ROULETTE_RED: ReadonlySet<number> = new Set([
 ]);
 
 /**
- * ------------------
- * ルーレットの色区分
- * ------------------
+ * 📌 ルーレットの色区分
  * 0だけがgreenで、1〜36は赤マスの集合に入るかどうかでredとblackに分かれる。
  */
 export type RouletteColor = 'red' | 'black' | 'green';
 
 /**
- * ------------------
- * 0〜36の出目と色の決定
- * ------------------
+ * 📌 0〜36の出目と色の決定
  * 37マスから均等に1つ引き、色は出目から一意に決める。賭け方や勝敗の判定はここではしない。
  */
 export function spinRoulette(rand: Rand = Math.random): {
@@ -259,9 +227,7 @@ export function spinRoulette(rand: Rand = Math.random): {
 }
 
 /**
- * ------------------
- * 進行中の手札ペア
- * ------------------
+ * 📌 進行中の手札ペア
  * playerとdealerのカード値（1〜11）の配列を保持する。hitBlackjackとblackjackResultはこの配列へ直接追加するため、元の手札を残したい場合は呼び出し側で先にコピーする。
  */
 export interface BlackjackState {
@@ -274,9 +240,7 @@ function drawCard(rand: Rand): number {
 }
 
 /**
- * ------------------
- * エースを11から1へ落とす合計計算
- * ------------------
+ * 🔧 エースを11から1へ落とす合計計算
  * 11のカードをエースとして数え、合計が21を超える間は1枚ずつ10を引いて1扱いに変える。空の手札は0になる。
  */
 export function blackjackTotal(hand: readonly number[]): number {
@@ -290,9 +254,7 @@ export function blackjackTotal(hand: readonly number[]): number {
 }
 
 /**
- * ------------------
- * 双方2枚の初期配布
- * ------------------
+ * 📌 双方2枚の初期配布
  * プレイヤーとディーラーへ2枚ずつ、1〜11を均等に引いて配る。実デッキの枚数制限や絵札の偏りは再現しない。
  */
 export function startBlackjack(rand: Rand = Math.random): BlackjackState {
@@ -303,9 +265,7 @@ export function startBlackjack(rand: Rand = Math.random): BlackjackState {
 }
 
 /**
- * ------------------
- * プレイヤー手札への1枚追加
- * ------------------
+ * 📌 プレイヤー手札への1枚追加
  * 渡されたstateのplayer配列へ直接追加し、同じオブジェクトを返す。バースト判定や精算はここではしない。
  */
 export function hitBlackjack(
@@ -317,9 +277,7 @@ export function hitBlackjack(
 }
 
 /**
- * ------------------
- * ディーラーを17以上まで引かせる精算
- * ------------------
+ * 📌 ディーラーを17以上まで引かせる精算
  * プレイヤーが21を超えていればディーラーを引かせずloseとし、そうでなければディーラーが17以上になるまで追加してから比べる。dealer配列はこの過程で書き換わる。
  */
 export function blackjackResult(
@@ -337,9 +295,7 @@ export function blackjackResult(
 }
 
 /**
- * ------------------
- * 4択クイズの出題データ
- * ------------------
+ * 📌 4択クイズの出題データ
  * qが問題文、aが選択肢、correctが正解選択肢の0始まりの位置を表す。選択肢の並び替えはしない。
  */
 export interface QuizQuestion {
@@ -349,9 +305,7 @@ export interface QuizQuestion {
 }
 
 /**
- * ------------------
- * 出題候補の固定5問
- * ------------------
+ * 📌 出題候補の固定5問
  * pickQuizQuestionがこの中から均等に1問選ぶ固定プール。外部ファイルやDBからは読み込まない。
  */
 export const QUIZ_QUESTIONS: readonly QuizQuestion[] = [
@@ -383,9 +337,7 @@ export const QUIZ_QUESTIONS: readonly QuizQuestion[] = [
 ];
 
 /**
- * ------------------
- * クイズ1問の抽選
- * ------------------
+ * 📌 クイズ1問の抽選
  * QUIZ_QUESTIONSから均等に1問をそのまま返し、複製は作らない。同じ問題が連続して出ることもある。
  */
 export function pickQuizQuestion(rand: Rand = Math.random): QuizQuestion {
@@ -393,9 +345,7 @@ export function pickQuizQuestion(rand: Rand = Math.random): QuizQuestion {
 }
 
 /**
- * ------------------
- * 数字当ての正解抽選
- * ------------------
+ * 📌 数字当ての正解抽選
  * 1〜6の整数を均等に1つ返す。予想との比較やヒント表示は呼び出し側で決める。
  */
 export function numberGuessAnswer(rand: Rand = Math.random): number {
@@ -403,9 +353,7 @@ export function numberGuessAnswer(rand: Rand = Math.random): number {
 }
 
 /**
- * ------------------
- * 見出しと本文の表示コンテンツ
- * ------------------
+ * 🎨 見出しと本文の表示コンテンツ
  * typeが見出し、textが本文を表す。今日表示とランダム表示で同じ形を共有する。
  */
 export interface TodayContent {
@@ -414,9 +362,7 @@ export interface TodayContent {
 }
 
 /**
- * ------------------
- * 今日表示の通常プール
- * ------------------
+ * 🎨 今日表示の通常プール
  * pickTodayが大半の場合に選ぶ10件の見出し・本文ペアを置く。
  */
 export const TODAY_CONTENTS: readonly TodayContent[] = [
@@ -454,9 +400,7 @@ export const TODAY_CONTENTS: readonly TodayContent[] = [
 ];
 
 /**
- * ------------------
- * 今日表示のレアプール
- * ------------------
+ * 🎨 今日表示のレアプール
  * pickTodayが5%の確率でこちらから選ぶ3件を置く。通常プールとは重ならない文面にする。
  */
 export const TODAY_RARE_CONTENTS: readonly TodayContent[] = [
@@ -475,9 +419,7 @@ export const TODAY_RARE_CONTENTS: readonly TodayContent[] = [
 ];
 
 /**
- * ------------------
- * ランダム表示の通常プール
- * ------------------
+ * 🎨 ランダム表示の通常プール
  * pickRandomMessageが大半の場合に選ぶ10件の見出し・本文ペアを置く。
  */
 export const RANDOM_MESSAGES: readonly TodayContent[] = [
@@ -500,9 +442,7 @@ export const RANDOM_MESSAGES: readonly TodayContent[] = [
 ];
 
 /**
- * ------------------
- * ランダム表示のレア本文
- * ------------------
+ * 🎨 ランダム表示のレア本文
  * 本文だけの5件を置く。見出しはpickRandomMessageが「👑 激レア」を固定で付ける。
  */
 export const RANDOM_RARE_MESSAGES: readonly string[] = [
@@ -514,9 +454,7 @@ export const RANDOM_RARE_MESSAGES: readonly string[] = [
 ];
 
 /**
- * ------------------
- * 5%でレアへ寄せる今日表示の抽選
- * ------------------
+ * 🎨 5%でレアへ寄せる今日表示の抽選
  * 最初の乱数が0.05未満ならレアプール、それ以外は通常プールから均等に1件選ぶ。乱数は判定と選択で2回消費する。
  */
 export function pickToday(rand: Rand = Math.random): TodayContent {
@@ -526,9 +464,7 @@ export function pickToday(rand: Rand = Math.random): TodayContent {
 }
 
 /**
- * ------------------
- * 5%で激レアへ寄せるランダム表示の抽選
- * ------------------
+ * 🎨 5%で激レアへ寄せるランダム表示の抽選
  * 最初の乱数が0.05未満ならレア本文へ固定見出しを付けて返し、それ以外は通常プールから1件選ぶ。乱数はレア判定と本文の選択で2回使う。
  */
 export function pickRandomMessage(rand: Rand = Math.random): TodayContent {
@@ -542,9 +478,7 @@ export function pickRandomMessage(rand: Rand = Math.random): TodayContent {
 }
 
 /**
- * ------------------
- * 符号付きポイント表示への整形
- * ------------------
+ * 🎨 符号付きポイント表示への整形
  * 正は「📈 +Npt」、負は「📉 Npt」、0は「➖ 0pt」とし、増減の向きを絵文字でも示す。
  */
 export function formatGamePoints(points: number): string {

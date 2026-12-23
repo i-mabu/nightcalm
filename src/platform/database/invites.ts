@@ -3,9 +3,7 @@ import type {DbContext} from './context.js';
 import {clampLimit, requireNonEmpty, writeTransaction} from './shared.js';
 
 /**
- * ------------------
- * 招待リンクの記録
- * ------------------
+ * 📝 招待リンクの記録
  * invite_links の行を camelCase へ写した形で、createdAt は epoch ミリ秒である。
  * ownerId が発行者、channelId が発行先チャンネルを表す。
  */
@@ -18,9 +16,7 @@ export interface InviteLinkRecord {
 }
 
 /**
- * ------------------
- * 招待経由参加の記録
- * ------------------
+ * 📝 招待経由参加の記録
  * invite_joins の行を camelCase へ写した形で、joinedAt と leftAt は epoch ミリ秒である。
  * code と inviterId が null なら招待元不明、leftAt が null なら在籍中を表す。
  */
@@ -35,9 +31,7 @@ export interface InviteJoinRecord {
 }
 
 /**
- * ------------------
- * 参加記録の保持上限
- * ------------------
+ * 📝 参加記録の保持上限
  * サーバーごとに保持する invite_joins の最大件数で、超過分は記録時に古い順へ間引く。
  */
 export const INVITE_JOINS_CAP = 5000;
@@ -106,9 +100,7 @@ const JOIN_COLUMNS =
   'join_id, guild_id, member_id, code, inviter_id, joined_at, left_at';
 
 /**
- * ------------------
- * 発行者からの招待リンク参照
- * ------------------
+ * 📌 発行者からの招待リンク参照
  * 対象サーバーでそのメンバーが発行したリンクを1件返し、無ければ null になる。
  * 発行者ごとにリンクは1件へ寄せる前提のため、複数あっても先頭だけを返す。
  */
@@ -126,9 +118,7 @@ export function getInviteLinkByOwner(
 }
 
 /**
- * ------------------
- * コードからの招待リンク参照
- * ------------------
+ * 📌 コードからの招待リンク参照
  * (guild_id, code) で invite_links を引き、未登録のコードは null になる。
  */
 export function getInviteLinkByCode(
@@ -145,9 +135,7 @@ export function getInviteLinkByCode(
 }
 
 /**
- * ------------------
- * 招待リンクの一覧
- * ------------------
+ * 📌 招待リンクの一覧
  * 対象サーバーのリンクを code 昇順で全件返す。
  */
 export function listInviteLinks(
@@ -163,9 +151,7 @@ export function listInviteLinks(
 }
 
 /**
- * ------------------
- * 招待リンクの登録
- * ------------------
+ * 📌 招待リンクの登録
  * 即時取引の中で、同じ発行者の別コードのリンクを消してから upsert し、発行者1人1リンクへ寄せる。
  * 同じコードが別発行者のものだった場合は所有者と発行先を上書きする。
  * guildId・code・ownerId の空や、有限でない createdAt は例外にする。
@@ -195,9 +181,7 @@ export function addInviteLink(ctx: DbContext, link: InviteLinkRecord): void {
 }
 
 /**
- * ------------------
- * 招待リンクの削除
- * ------------------
+ * 📌 招待リンクの削除
  * (guild_id, code) の行を消し、実際に消えた場合だけ true を返す。
  */
 export function removeInviteLink(
@@ -212,9 +196,7 @@ export function removeInviteLink(
 }
 
 /**
- * ------------------
- * 参加記録の追加
- * ------------------
+ * 📝 参加記録の追加
  * invite_joins へ1行入れ、同じ即時取引の中で上限超過分を間引く。
  * 間引きは退出済みを優先し、その中で参加が古い順に消す。
  * leftAt が joinedAt より前、必須 ID が空、時刻が有限でない場合は例外にする。
@@ -264,9 +246,7 @@ function trimInviteJoins(ctx: DbContext, guildId: string): void {
 }
 
 /**
- * ------------------
- * 参加記録への退出時刻記入
- * ------------------
+ * 📝 参加記録への退出時刻記入
  * 対象メンバーの在籍中（left_at が null）の最新記録へ退出時刻を入れ、更新後の記録を返す。
  * 在籍中の記録が無い、または並行更新で先に閉じられた場合は null を返す。
  * 読み取りと更新は取引で囲まないため、競合時は null 側へ倒れる。
@@ -296,9 +276,7 @@ export function closeInviteJoin(
 }
 
 /**
- * ------------------
- * 参加記録の一覧
- * ------------------
+ * 📝 参加記録の一覧
  * 対象サーバーの記録を参加時刻の昇順、同時刻は join_id 昇順で全件返す。
  */
 export function listInviteJoins(
@@ -314,9 +292,7 @@ export function listInviteJoins(
 }
 
 /**
- * ------------------
- * 直近の参加記録
- * ------------------
+ * 📝 直近の参加記録
  * 参加時刻の降順に最大 limit 件を返し、limit は1〜1000へ丸める。
  * limit が非有限なら10件として扱う。
  */
@@ -335,9 +311,7 @@ export function recentInviteJoins(
 }
 
 /**
- * ------------------
- * 招待実績の集計
- * ------------------
+ * 📌 招待実績の集計
  * 指定招待者の累計・在籍中・退出済みを SQL 集計で返し、記録の全件取得を避ける。
  */
 export interface InviteStatsRecord {
@@ -371,9 +345,7 @@ export function inviteStats(
 }
 
 /**
- * ------------------
- * 招待ランキングの集計
- * ------------------
+ * 📌 招待ランキングの集計
  * 招待者不明の記録を除き、在籍中・累計・ID 昇順で上位 limit 件を SQL 集計で返す。
  */
 export function inviteRanking(
@@ -405,9 +377,7 @@ export function inviteRanking(
 }
 
 /**
- * ------------------
- * 未終了の参加記録の有無
- * ------------------
+ * 🧹 未終了の参加記録の有無
  * 退出が記録されていない参加記録があるかだけを EXISTS で判定する。
  */
 export function hasOpenInviteJoin(

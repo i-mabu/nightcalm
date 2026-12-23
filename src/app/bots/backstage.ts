@@ -8,9 +8,7 @@ import {createBotRuntime, installCommandSync, loginBot} from '../runtime.js';
 import type {BotHandle} from '../runtime.js';
 
 /**
- * ------------------
- * 影縫（backstage）の組み立てとログイン
- * ------------------
+ * 📝 影縫（backstage）の組み立てとログイン
  * メンバー・メッセージ本文・ボイス状態・招待のIntentとMessageのPartialでruntimeを作り、影縫用イベントとコマンド一覧を登録してからログインする。途中で失敗したらruntimeを止めて例外を投げ直す。
  */
 export async function startBackstageBot(config: Config): Promise<BotHandle> {

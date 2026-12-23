@@ -8,18 +8,14 @@ import type {
 } from './rows.js';
 
 /**
- * ------------------
- * 読み上げ設定の適用範囲
- * ------------------
+ * ⚙️ 読み上げ設定の適用範囲
  * global は全体、guild はサーバー単位、user はメンバー単位を表す。
  * global の scopeId は文字列 global 固定で、他の範囲では対象 ID が要る。
  */
 export type Scope = 'global' | 'guild' | 'user';
 
 /**
- * ------------------
- * 適用範囲の妥当性判定
- * ------------------
+ * 📌 適用範囲の妥当性判定
  * global かつ scopeId が global、または guild / user かつ scopeId が空白でない場合だけ true になる。
  */
 export function validScope(scope: string, scopeId: string): boolean {
@@ -40,9 +36,7 @@ function normalizeScope(
 }
 
 /**
- * ------------------
- * 読み上げ設定の既定 JSON
- * ------------------
+ * ⚙️ 読み上げ設定の既定 JSON
  * 未保存の範囲へ返す既定値で、無効・話速1.0・音量1.0・話者ID 1を表す。
  * revision 0 と組み合わせて「まだ保存されていない」状態を示す。
  */
@@ -50,9 +44,7 @@ export const DEFAULT_READ_ALOUD_SETTINGS =
   '{"enabled":false,"speed":1.0,"volume":1.0,"speaker_id":1}';
 
 /**
- * ------------------
- * 読み上げ設定の参照
- * ------------------
+ * ⚙️ 読み上げ設定の参照
  * 保存済み JSON と revision を返し、未保存の範囲は既定 JSON と revision 0 になる。
  * 適用範囲が不正なら例外にする。
  */
@@ -74,9 +66,7 @@ export function getReadAloudSettings(
 }
 
 /**
- * ------------------
- * 読み上げ設定行の参照
- * ------------------
+ * ⚙️ 読み上げ設定行の参照
  * read_aloud_settings の生の行を返し、未保存なら null になる。
  * getReadAloudSettings と違い、適用範囲の検証や既定値の補完はしない。
  */
@@ -95,9 +85,7 @@ export function getReadAloudSettingsRow(
 }
 
 /**
- * ------------------
- * 読み上げ設定の保存
- * ------------------
+ * ⚙️ 読み上げ設定の保存
  * enabled・speed・volume・speaker_id の型と範囲を検証してから、即時取引で upsert と監査記録をまとめて行う。
  * 話速と音量は0.5〜2.0と0.0〜2.0、話者IDは0〜100000の整数に限る。
  * 戻り値は保存後の revision で、初回は1、以降は1ずつ増える。
@@ -178,9 +166,7 @@ export function putReadAloudSettings(
 }
 
 /**
- * ------------------
- * 読み上げ設定の削除
- * ------------------
+ * ⚙️ 読み上げ設定の削除
  * 即時取引の中で行を消し、実際に消えた場合だけ監査記録を残して true を返す。
  * 未保存の範囲は false で、次回参照は既定 JSON へ戻る。
  */
@@ -209,9 +195,7 @@ export function deleteReadAloudSettings(
 }
 
 /**
- * ------------------
- * 辞書の器の参照
- * ------------------
+ * 📌 辞書の器の参照
  * 空の scope / scopeId は global へ寄せてから dictionaries を引き、無ければ null を返す。
  */
 export function getDictionary(
@@ -228,9 +212,7 @@ export function getDictionary(
 }
 
 /**
- * ------------------
- * 辞書の器の一覧
- * ------------------
+ * 📌 辞書の器の一覧
  * dictionaries の全行を scope、scope_id の順で返す。項目数や中身は含まない。
  */
 export function listDictionaries(ctx: DbContext): DictionaryRow[] {
@@ -240,9 +222,7 @@ export function listDictionaries(ctx: DbContext): DictionaryRow[] {
 }
 
 /**
- * ------------------
- * 辞書項目の表示形
- * ------------------
+ * 🎨 辞書項目の表示形
  * entryId と単語・読みだけを持ち、所属範囲や更新時刻は含めない。
  */
 export interface DictionaryEntry {
@@ -252,9 +232,7 @@ export interface DictionaryEntry {
 }
 
 /**
- * ------------------
- * 辞書項目の一覧
- * ------------------
+ * 📌 辞書項目の一覧
  * 対象範囲の項目を word の大文字小文字を区別しない順で、表示形へ写して返す。
  * 空の scope / scopeId は global の辞書を指す。
  */
@@ -280,9 +258,7 @@ export function listDictionaryEntries(
 }
 
 /**
- * ------------------
- * 辞書項目行の一覧
- * ------------------
+ * 📌 辞書項目行の一覧
  * 対象範囲の項目行を word 昇順で生のまま返し、created_at や dictionary_id も含む。
  */
 export function listDictionaryEntryRows(
@@ -299,9 +275,7 @@ export function listDictionaryEntryRows(
 }
 
 /**
- * ------------------
- * 辞書項目の登録・更新
- * ------------------
+ * 📌 辞書項目の登録・更新
  * 即時取引の中で辞書の器を用意し、(scope, scope_id, word) 主キーで読みを upsert する。
  * 器の revision を1進め、監査記録も同じ取引で残すため、途中失敗では何も残らない。
  * 単語と読みは空白のみ不可・512文字までで、適用範囲が不正な場合も例外にする。
@@ -367,9 +341,7 @@ export function putDictionaryEntry(
 }
 
 /**
- * ------------------
- * 辞書項目の削除
- * ------------------
+ * 📌 辞書項目の削除
  * 即時取引の中で項目を消し、消えた場合だけ器の revision を1進める。
  * 項目が無ければ何もせず、監査記録も残さない。適用範囲が不正なら例外にする。
  */
@@ -397,9 +369,7 @@ export function deleteDictionaryEntry(
 }
 
 /**
- * ------------------
- * 監査記録の追加
- * ------------------
+ * 📝 監査記録の追加
  * audit_logs へ1行入れ、採番された id を返す。target 省略時は空文字列、detailsJson 省略時は空オブジェクトになる。
  * detailsJson が JSON として不正なら例外にし、行は入れない。
  */
@@ -429,9 +399,7 @@ export function appendAuditLog(
 }
 
 /**
- * ------------------
- * 監査記録の一覧
- * ------------------
+ * 📝 監査記録の一覧
  * 新しい順に返し、件数は既定100・最大1000へ丸める。
  */
 export function listAuditLogs(ctx: DbContext, limit = 100): AuditLogRow[] {

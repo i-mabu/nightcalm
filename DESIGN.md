@@ -229,7 +229,7 @@ README が現行構成に追随しておらず、旧来の名称（`seitou-share
 
 コードスタイルは
 [Google TypeScript Style Guide](https://google.github.io/styleguide/tsguide.html)
-に準拠する。要点と、既存規約を優先する意図的逸脱（コメント枠形式・
+に準拠する。要点と、既存規約を優先する意図的逸脱（絵文字付き1行コメント形式・
 日本語コメント、kebab-case のファイル名、env / DB / Discord 由来の
 名前）は [CONTRIBUTING.md](CONTRIBUTING.md) にまとめた。機械的に
 検証できる項目は `npm run check` に含まれる検証で担保する。

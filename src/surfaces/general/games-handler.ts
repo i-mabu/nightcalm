@@ -85,9 +85,7 @@ async function replyInsufficient(
 }
 
 /**
- * ------------------
- * 星燈が引き受けるゲーム関連コマンド名
- * ------------------
+ * 🤖 星燈が引き受けるゲーム関連コマンド名
  * game のほか today・random・profile・ranking を含む5件。
  * この一覧にない名前では handleGameCommand が false を返して次のハンドラーへ回す。
  */
@@ -100,9 +98,7 @@ export const GAME_COMMAND_NAMES: readonly string[] = [
 ];
 
 /**
- * ------------------
- * ミニゲーム入口と関連コマンドの応答
- * ------------------
+ * 🤖 ミニゲーム入口と関連コマンドの応答
  * game は残高付きメニューを出し、返信メッセージIDをキーにセッションを張る。
  * profile は指定がなければ本人、ranking は残高上位10件までを表示する。
  */
@@ -211,9 +207,7 @@ export async function handleGameCommand(
 const GAME_BUTTON_PREFIXES = ['game_', 'gameplus:', 'rps_'] as const;
 
 /**
- * ------------------
- * ゲーム用ボタン判定
- * ------------------
+ * 📌 ゲーム用ボタン判定
  * customId が game_ / gameplus: / rps_ のいずれかで始まるかだけを見る。
  * セッションの有無や操作者まではここでは確認しない。
  */
@@ -222,9 +216,7 @@ export function isGameButton(customId: string): boolean {
 }
 
 /**
- * ------------------
- * ゲームボタン操作の直列化と本人確認
- * ------------------
+ * 🧪 ゲームボタン操作の直列化と本人確認
  * セッション取得時に期限を延ばしてから、開始した本人かつ同じサーバーかを確認する。
  * 同じメッセージへの連打は処理中として断り、ポイント精算は interaction.id を冪等キーにする。期限切れは /game からの再開を案内する。
  */

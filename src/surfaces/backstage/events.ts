@@ -134,9 +134,7 @@ async function handleInteraction(
   try {
     subcommand = interaction.options.getSubcommand(false) ?? undefined;
   } catch {
-    // ------------------
-    // サブコマンドが無いコマンド
-    // ------------------
+    // 🤖 サブコマンドが無いコマンド
     // getSubcommand は未定義時に例外を投げるため、ログ上は未指定として扱う。
     subcommand = undefined;
   }
@@ -250,9 +248,7 @@ async function handleGuildCreate(deps: GuildDeps, guild: Guild): Promise<void> {
 }
 
 /**
- * ------------------
- * 星燈参加時のサーバー登録
- * ------------------
+ * 📌 星燈参加時のサーバー登録
  * 許可サーバーへの参加（GuildCreate）でサーバーIDと名前を store へ upsert する。
  * 許可外サーバーでは何も記録しない。
  */
@@ -265,9 +261,7 @@ export async function handleGeneralGuildCreate(
 }
 
 /**
- * ------------------
- * 星燈のイベント登録
- * ------------------
+ * 🎯 星燈のイベント登録
  * InteractionCreate を通常コマンド用ディスパッチャへ、
  * GuildCreate をサーバー登録へ接続する。各ハンドラの失敗は guard が記録し、
  * 登録自体は同期で終える。
@@ -284,9 +278,7 @@ export function registerGeneralEvents(deps: GuildDeps): void {
 }
 
 /**
- * ------------------
- * 影縫のイベント登録
- * ------------------
+ * 🎯 影縫のイベント登録
  * メンバー参加・退出・更新、ボイス状態、スレッド作成、メッセージ作成・編集・削除・
  * 一括削除、招待の作成・削除を各ハンドラへ接続する。GuildCreate と ClientReady では招待ス
  * ナップショット同期とメッセージキャッシュの補完も起動し、

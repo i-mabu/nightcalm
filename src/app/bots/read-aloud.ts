@@ -16,17 +16,13 @@ import {createBotRuntime, installCommandSync, loginBot} from '../runtime.js';
 import type {BotHandle} from '../runtime.js';
 
 /**
- * ------------------
- * 読み上げBotのID限定
- * ------------------
+ * 🤖 読み上げBotのID限定
  * BotIdのうち言ノ葉（read_aloud_a）と紡言（read_aloud_b）だけを許す。他BotのIDでは読み上げ起動関数を呼べないようにするための限定。
  */
 export type ReadAloudBotId = Extract<BotId, 'read_aloud_a' | 'read_aloud_b'>;
 
 /**
- * ------------------
- * 音声合成・文字起こし付き読み上げBotの起動
- * ------------------
+ * 🤖 音声合成・文字起こし付き読み上げBotの起動
  * VOICEVOXによる音声合成と容量・期限付きの音声キャッシュを用意し、STTのURLがある場合だけWhisper文字起こしを有効化する（無い場合はnullで無効）。停止時に全ボイス接続から離れる後片付けを登録してからログインし、失敗時はruntimeを止めて例外を投げ直す。
  */
 export async function startReadAloudBot(

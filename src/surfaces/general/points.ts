@@ -17,9 +17,7 @@ import {replyEphemeral} from '../shared/reply.js';
 import {addGuildRole} from '../shared/discord-ops.js';
 
 /**
- * ------------------
- * ポイント経済コマンドの応答
- * ------------------
+ * 🤖 ポイント経済コマンドの応答
  * game-config と shop add は管理権限を要求し、それ以外は全メンバーが使える。
  * おみくじ・抽選・購入は interaction.id を冪等キーにし、購入後のロール付与に失敗した場合は再実行で無償に再試行できる。
  */

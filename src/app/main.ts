@@ -13,9 +13,7 @@ import {startReadAloudBot} from './bots/read-aloud.js';
 import {startTsuyuBot} from './bots/tsuyu.js';
 
 /**
- * ------------------
- * BotIdごとの起動関数表
- * ------------------
+ * 🤖 BotIdごとの起動関数表
  * BotIdから各Botの起動関数への対応表で、読み上げ2体は同じ起動関数へBotIdを渡して分ける。表自体は凍結し、起動対象の選択結果を引くためだけに使う。
  */
 export const BOT_STARTERS: Readonly<
@@ -29,17 +27,13 @@ export const BOT_STARTERS: Readonly<
 });
 
 /**
- * ------------------
- * Bot1体あたりの停止待ち上限
- * ------------------
+ * 🤖 Bot1体あたりの停止待ち上限
  * stopAllが各Botの停止完了を待つ上限（ミリ秒）を表す。超えたBotはエラーログに残して次へ進み、停止処理自体を取り消しはしない。
  */
 export const BOT_STOP_TIMEOUT_MS = 10_000;
 
 /**
- * ------------------
- * 起動済みBotの逆順停止
- * ------------------
+ * 🤖 起動済みBotの逆順停止
  * 起動順と逆に1体ずつ止め、1体の失敗や時間切れがあっても残りの停止を続ける。失敗はログへ残すだけで、例外は投げない。
  * @param timeoutMs 1体ごとの停止待ち上限（ミリ秒）
  */
@@ -72,9 +66,7 @@ export async function stopAll(
 }
 
 /**
- * ------------------
- * 対象Botの選定と一括起動
- * ------------------
+ * 🤖 対象Botの選定と一括起動
  * 引数で選ばれたBotのうちトークン設定済みのものを順に起動し、同じトークンの重複があれば1体も起動しない。選択不正・重複・全Botの起動失敗では終了コードを1にし、起動できるBotが無い場合はその旨をログに残して戻る。SIGINT/SIGTERMでは起動の完了を待ってから全Botを止め、2度目のシグナルで即時終了する。
  */
 export async function main(

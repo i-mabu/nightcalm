@@ -4,9 +4,7 @@ import type {
 } from '../../platform/database/invites.js';
 
 /**
- * ------------------
- * 招待一覧の写し1件
- * ------------------
+ * 📌 招待一覧の写し1件
  * コードと使用回数を必須とし、招待者IDとチャンネルIDは取得できない場合にnullになる。参加前後の写しを比べて、使用されたリンクを特定する材料になる。
  */
 export interface InviteSnapshotEntry {
@@ -20,9 +18,7 @@ export interface InviteSnapshotEntry {
 }
 
 /**
- * ------------------
- * 使用回数の増分が最大のリンク特定
- * ------------------
+ * 📌 使用回数の増分が最大のリンク特定
  * 前後の写しで使用回数が最も増えたリンクを返し、増分が無い場合や不正な使用回数しか無い場合はnullを返す。前の写しに無いコードは使用回数0から数えるため、新規リンクの初回使用も拾う。同点では先に現れた方を残す。
  */
 export function findUsedInvite(
@@ -45,9 +41,7 @@ export function findUsedInvite(
 }
 
 /**
- * ------------------
- * 専用リンク所有者の優先決定
- * ------------------
+ * 📌 専用リンク所有者の優先決定
  * コードが登録済みの専用リンクと一致すればその所有者を招待者とし、一致しなければ招待自体の招待者ID（nullの場合あり）をそのまま返す。
  */
 export function resolveInviterId(
@@ -60,9 +54,7 @@ export function resolveInviterId(
 }
 
 /**
- * ------------------
- * 作成ログを出すかの判定
- * ------------------
+ * 📝 作成ログを出すかの判定
  * 招待者が不明な場合、またはBot自身が作成した招待ではnullを返してログを出さない。それ以外は作成者IDを返し、通知文面の組み立ては呼び出し側へ渡す。
  */
 export function inviteCreatedNotice(
@@ -75,9 +67,7 @@ export function inviteCreatedNotice(
 }
 
 /**
- * ------------------
- * 招待実績の3区分
- * ------------------
+ * 📌 招待実績の3区分
  * totalが累計、leftが退出済み、activeが在籍中（累計から退出を引いた値）を表す。
  */
 export interface InviteStats {
@@ -89,9 +79,7 @@ export interface InviteStats {
 }
 
 /**
- * ------------------
- * 1メンバー分の招待実績集計
- * ------------------
+ * 👤 1メンバー分の招待実績集計
  * 指定サーバーでそのメンバーが招待した記録だけを数え、leftAtが入っているものを退出として分ける。記録が無ければ全て0になる。
  */
 export function computeStats(
@@ -107,9 +95,7 @@ export function computeStats(
 }
 
 /**
- * ------------------
- * ランキング1行分の実績
- * ------------------
+ * 📌 ランキング1行分の実績
  * InviteStatsへ対象メンバーIDを足した形で、並び順はcomputeRankingが決める。
  */
 export interface RankingEntry extends InviteStats {
@@ -117,9 +103,7 @@ export interface RankingEntry extends InviteStats {
 }
 
 /**
- * ------------------
- * 在籍数を主キーにした招待順位
- * ------------------
+ * 📌 在籍数を主キーにした招待順位
  * 招待者が不明な記録は除き、在籍中の多さ、累計の多さ、IDの辞書順で並べて上位limit件を返す。limitが不正な数値なら10件、負なら0件に丸める。
  */
 export function computeRanking(

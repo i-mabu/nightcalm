@@ -329,9 +329,7 @@ const ping = new SlashCommandBuilder()
   .setDescription('星燈の応答状態を確認します');
 
 /**
- * ------------------
- * オーナー専用コマンド名
- * ------------------
+ * 🤖 オーナー専用コマンド名
  * 星燈に登録する /owner の名前そのもので、コマンド定義と実行時の名前照合で共有する。
  */
 export const OWNER_COMMAND_NAME = 'owner';
@@ -463,9 +461,7 @@ const backstageBuilders: CommandBuilder[] = [
 ];
 
 /**
- * ------------------
- * 星燈コマンド名の一覧（owner除く）
- * ------------------
+ * 🤖 星燈コマンド名の一覧（owner除く）
  * 通常コマンド17件の名前を定義順に並べる。/owner は含まないため、
  * 登録JSON側（GENERAL_COMMANDS）とは1件ずれる。
  */
@@ -474,9 +470,7 @@ export const GENERAL_COMMAND_NAMES: readonly string[] = frontBuilders.map(
 );
 
 /**
- * ------------------
- * 星燈コマンド登録JSONの生成
- * ------------------
+ * 🤖 星燈コマンド登録JSONの生成
  * 通常コマンド17件に /owner を加えた18件を Discord 登録用JSONへ変換する。
  * 呼び出すたびに変換し直すため、結果は共有されない。
  */
@@ -485,9 +479,7 @@ export function buildGeneralCommands(): RESTPostAPIApplicationCommandsJSONBody[]
 }
 
 /**
- * ------------------
- * 星燈コマンド登録JSON（owner含む）
- * ------------------
+ * 🤖 星燈コマンド登録JSON（owner含む）
  * モジュール読み込み時に生成した登録用JSONで、/owner を含む18件とする。
  * 配列自体は固定していないため、書き換えると以後の登録に響く。
  */
@@ -495,9 +487,7 @@ export const GENERAL_COMMANDS: RESTPostAPIApplicationCommandsJSONBody[] =
   buildGeneralCommands();
 
 /**
- * ------------------
- * 影縫コマンド登録JSON
- * ------------------
+ * 🤖 影縫コマンド登録JSON
  * 影縫の管理コマンド11件（welcome から game-stats まで）を登録用JSONへ変換したものとする。
  * role-panel は星燈側の定義に含まれるため、ここには入らない。
  */
@@ -505,9 +495,7 @@ export const BACKSTAGE_COMMANDS: RESTPostAPIApplicationCommandsJSONBody[] =
   backstageBuilders.map(builder => builder.toJSON());
 
 /**
- * ------------------
- * 影縫コマンド名の一覧
- * ------------------
+ * 🤖 影縫コマンド名の一覧
  * BACKSTAGE_COMMANDS と同じ11件の名前を定義順に並べる。
  * 登録済みコマンドとの突き合わせに使う。
  */

@@ -2,18 +2,14 @@ import {logger} from '../../platform/logger.js';
 import {truncateWithEllipsis} from '../../platform/text.js';
 
 /**
- * ------------------
- * サイト通知の種別
- * ------------------
+ * 📨 サイト通知の種別
  * application は参加申請、contact はお問い合わせを表し、
  * 種別ごとにカーソルと取得先クエリを分ける。
  */
 export type SiteNotifyKind = 'application' | 'contact';
 
 /**
- * ------------------
- * 定期取得で巡回する通知種別
- * ------------------
+ * 📨 定期取得で巡回する通知種別
  * 参加申請とお問い合わせの2種をこの順に巡回する固定一覧とする。
  * 片方の失敗が他方を止めないよう、pollSiteNotifications が種別ごとに例外を捕捉する。
  */
@@ -23,9 +19,7 @@ export const SITE_NOTIFY_KINDS: readonly SiteNotifyKind[] = Object.freeze([
 ] as const);
 
 /**
- * ------------------
- * サイト通知1件の内容
- * ------------------
+ * 📨 サイト通知1件の内容
  * id はカーソル比較に使う連番、number は申請・問い合わせ番号、displayName・summary・
  * createdAt は Discord 通知へそのまま載せる表示項目とする。
  */
@@ -40,9 +34,7 @@ export interface SiteNotificationItem {
 }
 
 /**
- * ------------------
- * サイト通知取得結果の1ページ
- * ------------------
+ * 📨 サイト通知取得結果の1ページ
  * items は after より新しい通知の候補、latestId はその種別の最新IDで、
  * 初回初期化と巻き戻り検出に使う。
  */
@@ -52,9 +44,7 @@ export interface SiteNotifyPage {
 }
 
 /**
- * ------------------
- * サイト通知ポーリングの依存口
- * ------------------
+ * 📨 サイト通知ポーリングの依存口
  * fetchPage はページ取得、getCursor・
  * setCursor は種別ごとの最終通知IDの読み書き（null は未初期化）、
  * notify は1件の Discord 送信を引き受ける。カーソルは通知成功のたびに進める前提で組む。
@@ -106,9 +96,7 @@ function isValidId(value: unknown): value is number {
 }
 
 /**
- * ------------------
- * サイト連携APIからの通知ページ取得
- * ------------------
+ * 🌐 サイト連携APIからの通知ページ取得
  * ベースURLのパス配下 /api/integration/notifications へ kind と after を付けて Bearer 認証
  * で取得し、リダイレクトは追わない。応答は15秒で打ち切り、
  * 1MiB を超える本文と項目の型が崩れた応答は例外とする。
@@ -125,9 +113,7 @@ export async function fetchSiteNotifyPage(
   try {
     base = new URL(baseUrl);
   } catch {
-    // ------------------
-    // ベースURLの解析失敗
-    // ------------------
+    // ⚠️ ベースURLの解析失敗
     // 設定ミスを利用者に分かる文面へ変えるため、元の例外はここで置き換える。
     throw new Error('サイト連携APIのベースURLが不正です');
   }
@@ -181,9 +167,7 @@ export async function fetchSiteNotifyPage(
 }
 
 /**
- * ------------------
- * 1種別ポーリングの結果
- * ------------------
+ * 📌 1種別ポーリングの結果
  * notified は今回 Discord へ送った件数、
  * initialized はカーソル初期化または巻き戻りで通知を送らずに基準だけ合わせたことを表す。
  */
@@ -193,9 +177,7 @@ export interface PollOutcome {
 }
 
 /**
- * ------------------
- * 1種別の新着通知とカーソル前進
- * ------------------
+ * 📨 1種別の新着通知とカーソル前進
  * カーソル未初期化なら最新IDを基準に保存して過去分を送らず、
  * latestId がカーソルより小さい巻き戻りでも基準を合わせ直して送らない。
  * 通常時はカーソルより新しい項目をID順に最大100件まで通知し、
@@ -244,9 +226,7 @@ export async function pollSiteNotifyKind(
 const consecutivePollFailures = new Map<SiteNotifyKind, number>();
 
 /**
- * ------------------
- * 全種別のポーリングと失敗記録
- * ------------------
+ * ⚠️ 全種別のポーリングと失敗記録
  * 参加申請とお問い合わせを順に取得し、
  * 種別ごとの失敗は連続失敗回数とともに記録して他種別へ進む。初回失敗は警告、
  * 連続失敗中はデバッグに落とし、回復時と送信件数は情報ログに残す。例外は外へ投げない。
@@ -279,9 +259,7 @@ export async function pollSiteNotifications(
 }
 
 /**
- * ------------------
- * サイト通知の定期実行タイマー
- * ------------------
+ * 🕐 サイト通知の定期実行タイマー
  * 構築時に間隔（秒）を受け取り、1秒未満・非有限値は60秒に落とす。
  * start は即時1回実行してから間隔実行へ移り、二重開始は無視する。
  * 実行中の tick への重なりは避け、タイマーは unref してプロセス終了を妨げない。
@@ -331,9 +309,7 @@ export class SiteNotifyPoller {
 }
 
 /**
- * ------------------
- * Discord通知Embedの素材
- * ------------------
+ * 🤖 Discord通知Embedの素材
  * title と fields だけを持ち、Embed の組み立てと送信先決定は呼び出し側が行う。
  * fields の値は1024コードポイント以内に整形済みとする。
  */
@@ -348,9 +324,7 @@ function fieldValue(value: string): string {
 }
 
 /**
- * ------------------
- * サイト通知のEmbed素材への整形
- * ------------------
+ * 📨 サイト通知のEmbed素材への整形
  * 参加申請とお問い合わせでタイトルと項目名を切り替え、番号・送信者・概要・
  * 受付日時の順に並べる。空の項目は「（なし）」とし、
  * 長い値は1024コードポイントで切り詰める。

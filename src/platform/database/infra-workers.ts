@@ -7,9 +7,7 @@ import type {
 } from './rows.js';
 
 /**
- * ------------------
- * ワーカーの識別情報
- * ------------------
+ * 📌 ワーカーの識別情報
  * workerId がワーカー種別、role が役割、botId が担当 Bot を表す。
  * 実体ごとの instanceId は登録時に別途渡し、この型には含めない。
  */
@@ -20,9 +18,7 @@ export interface WorkerIdentity {
 }
 
 /**
- * ------------------
- * ワーカー実体の登録
- * ------------------
+ * 📌 ワーカー実体の登録
  * 即時取引の中で既存登録と照合し、同じ instanceId が別 workerId / botId のものなら例外にする。
  * 再登録では role と last_heartbeat を更新して online へ戻し、started_at は初回値を保つ。
  */
@@ -71,9 +67,7 @@ export function registerWorker(
 }
 
 /**
- * ------------------
- * ワーカー登録の判定
- * ------------------
+ * 📌 ワーカー登録の判定
  * instanceId・workerId・botId が一致し、かつ status が online の行がある場合だけ true になる。
  */
 export function isWorkerRegistered(
@@ -92,9 +86,7 @@ export function isWorkerRegistered(
 }
 
 /**
- * ------------------
- * 生存時刻の更新
- * ------------------
+ * 📌 生存時刻の更新
  * 識別情報が一致する行の last_heartbeat を現在時刻へ進め、status を online にする。
  * 一致する行が無ければ未登録として例外にし、暗黙の登録はしない。
  */
@@ -116,9 +108,7 @@ export function heartbeat(
 }
 
 /**
- * ------------------
- * Bot ごとの最新生存時刻
- * ------------------
+ * 🤖 Bot ごとの最新生存時刻
  * online の行だけを bot_id でまとめ、最大の last_heartbeat を Map で返す。
  * online の実体が無い Bot はキー自体が現れない。
  */
@@ -133,9 +123,7 @@ export function latestWorkerHeartbeats(ctx: DbContext): Map<string, string> {
 }
 
 /**
- * ------------------
- * ワーカー実体行の参照
- * ------------------
+ * 📌 ワーカー実体行の参照
  * instance_id で worker_instances を1行引き、無ければ null を返す。
  */
 export function getWorkerInstance(
@@ -150,9 +138,7 @@ export function getWorkerInstance(
 }
 
 /**
- * ------------------
- * ワーカー実体の一覧
- * ------------------
+ * 📌 ワーカー実体の一覧
  * worker_instances の全行を instance_id 昇順で、停止済みも含めて返す。
  */
 export function listWorkerInstances(ctx: DbContext): WorkerInstanceRow[] {
@@ -162,9 +148,7 @@ export function listWorkerInstances(ctx: DbContext): WorkerInstanceRow[] {
 }
 
 /**
- * ------------------
- * 操作記録の先行作成
- * ------------------
+ * 📝 操作記録の先行作成
  * discord_operations へ pending で入れ、新規に作れた場合だけ true を返す。
  * 同じ operation_id が既にあれば何も変えず false になり、二重実行の判定に使える。
  */
@@ -185,9 +169,7 @@ export function createOperation(
 }
 
 /**
- * ------------------
- * 操作結果の参照
- * ------------------
+ * 📌 操作結果の参照
  * operation_id・botId・operation の全てが一致する行の status と responseRef を返す。
  * response_ref が null の行は空文字列へ寄せ、行自体が無ければ null を返す。
  */
@@ -209,9 +191,7 @@ export function getOperationResult(
 }
 
 /**
- * ------------------
- * 操作記録行の参照
- * ------------------
+ * 📝 操作記録行の参照
  * operation_id だけで discord_operations を引き、無ければ null を返す。
  */
 export function getOperation(
@@ -226,9 +206,7 @@ export function getOperation(
 }
 
 /**
- * ------------------
- * 操作記録の結果書き込み
- * ------------------
+ * 📁 操作記録の結果書き込み
  * 行が無ければ作り、あれば status・response_ref・error_message を上書きする upsert である。
  * 既存行の botId や operation が違う場合は更新せず、ID の衝突として例外にする。
  */
@@ -273,9 +251,7 @@ export function updateOperation(
 }
 
 /**
- * ------------------
- * 冪等キーの保存
- * ------------------
+ * 📁 冪等キーの保存
  * (handler_key, idempotency_key) 主キーで upsert し、再保存では expires_at だけを延ばす。
  * created_at は初回値を保ち、expiresAt が時刻として読めなければ例外にする。
  */
@@ -298,9 +274,7 @@ export function putEventIdempotencyKey(
 }
 
 /**
- * ------------------
- * 冪等キーの有効判定
- * ------------------
+ * 📌 冪等キーの有効判定
  * 期限が現在時刻より先のキーがある場合だけ true になり、期限切れの行は無いものとして扱う。
  */
 export function hasEventIdempotencyKey(
@@ -318,9 +292,7 @@ export function hasEventIdempotencyKey(
 }
 
 /**
- * ------------------
- * 冪等キーの一覧
- * ------------------
+ * 📌 冪等キーの一覧
  * 期限切れも含め全行を handler_key、idempotency_key の順で返す。
  */
 export function listEventIdempotencyKeys(
@@ -334,9 +306,7 @@ export function listEventIdempotencyKeys(
 }
 
 /**
- * ------------------
- * 期限切れ冪等キーの削除
- * ------------------
+ * 🕐 期限切れ冪等キーの削除
  * expires_at が現在時刻より前の行を消し、消した件数を返す。
  */
 export function deleteExpiredEventIdempotencyKeys(ctx: DbContext): number {

@@ -183,9 +183,7 @@ const TRANSCRIBE_COMMAND = new SlashCommandBuilder()
   );
 
 /**
- * ------------------
- * 読み上げBotのコマンド定義一覧
- * ------------------
+ * 🤖 読み上げBotのコマンド定義一覧
  * join・leave・say・config・guild-config・dictionary・speakers・transcribe の8件を
  * 登録用JSONとして凍結する。say は1000字、辞書の単語と読みは各100字までを定義側で制限する。
  */

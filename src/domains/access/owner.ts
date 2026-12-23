@@ -2,9 +2,7 @@ import type {Store} from '../../platform/database/index.js';
 import {truncateLines, truncateWithEllipsis} from '../../platform/text.js';
 
 /**
- * ------------------
- * サーバーIDらしい文字列の形式判定
- * ------------------
+ * 📌 サーバーIDらしい文字列の形式判定
  * 17〜20桁の数字だけをID候補として受け付ける。実在確認や許可判定はせず、コマンド引数の取り違えを早めに弾くための形式チェック。
  */
 export function isGuildIdLike(value: string): boolean {
@@ -13,18 +11,14 @@ export function isGuildIdLike(value: string): boolean {
 
 function displayName(name: string | undefined): string | null {
   if (name === undefined) return null;
-  // ------------------
-  // 制御文字そのものを検出・除去する正規表現のため無効化する
-  // ------------------
+  // 📌 制御文字そのものを検出・除去する正規表現のため無効化する
   // eslint-disable-next-line no-control-regex
   const flattened = name.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim();
   return flattened.length === 0 ? null : truncateWithEllipsis(flattened, 100);
 }
 
 /**
- * ------------------
- * 許可・ブラックリスト・退出待ちの一覧整形
- * ------------------
+ * 📌 許可・ブラックリスト・退出待ちの一覧整形
  * 設定値由来には[設定]、DB由来には[DB]と付け、参加中だが未許可のサーバーも退出待ちとして並べる。全体は1900コードポイントを上限に切り詰め、名前が引けないサーバーはIDだけで出す。
  */
 export function buildGuildsReport(

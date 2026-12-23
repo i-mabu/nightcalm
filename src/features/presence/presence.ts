@@ -2,25 +2,19 @@ import {ActivityType} from 'discord.js';
 import {logger} from '../../platform/logger.js';
 
 /**
- * ------------------
- * 分境界の手前で送る先行幅
- * ------------------
+ * 📌 分境界の手前で送る先行幅
  * 次の分の境界より何ミリ秒早くプレゼンスを送るかを表す。境界ちょうどではなく少し前に送ることで、表示の切り替わり遅れを抑える。
  */
 export const PRESENCE_SEND_LEAD_MS = 200;
 
 /**
- * ------------------
- * 障害時に固定する表示文面
- * ------------------
+ * 🎨 障害時に固定する表示文面
  * 失敗状態の間、通常の時刻・稼働時間表示の代わりに出す文面。アクティビティ種別もWatchingへ切り替わる。
  */
 export const PRESENCE_FAILURE_TEXT = '障害対応中：応答を確認できません';
 
 /**
- * ------------------
- * Discordへ送るアクティビティ1件
- * ------------------
+ * 🤖 Discordへ送るアクティビティ1件
  * 表示名とActivityTypeの組を表す。送信直前に、名前は128コードポイントへ切り詰められる。
  */
 export interface PresenceActivity {
@@ -30,9 +24,7 @@ export interface PresenceActivity {
 }
 
 /**
- * ------------------
- * 稼働時間の分単位表示
- * ------------------
+ * 🎨 稼働時間の分単位表示
  * ミリ秒を分へ切り捨て、1時間未満は「N分」、以上は「H時間MM分」とする。負や非有限の値は0分として扱う。
  */
 export function formatElapsedMinutes(ms: number): string {
@@ -47,9 +39,7 @@ export function formatElapsedMinutes(ms: number): string {
 }
 
 /**
- * ------------------
- * 分の偶奇による表示フェーズ
- * ------------------
+ * 🎨 分の偶奇による表示フェーズ
  * 時刻の分が偶数なら0、奇数なら1を返し、表示内容を1分ごとに切り替える基準にする。非有限の時刻は0に落とす。
  */
 export function presencePhase(atMs: number): 0 | 1 {
@@ -59,9 +49,7 @@ export function presencePhase(atMs: number): 0 | 1 {
 }
 
 /**
- * ------------------
- * フェーズで切り替わる表示文面
- * ------------------
+ * 🎨 フェーズで切り替わる表示文面
  * 奇数分は現在時刻（JST）、偶数分は見守り文言と稼働時間を、Bot表示名の後ろに付ける。開始時刻がnullなら経過0分として扱う。
  */
 export function presenceCycleText(
@@ -81,9 +69,7 @@ export function presenceCycleText(
 }
 
 /**
- * ------------------
- * 次回送信時刻と対象境界の計算
- * ------------------
+ * 📨 次回送信時刻と対象境界の計算
  * 次の分境界の手前（PRESENCE_SEND_LEAD_MS分）へ送信時刻を置き、その時刻を既に過ぎていれば1分先の境界へ送る。boundaryは、表示文面を評価する基準時刻として一緒に返す。
  */
 export function nextPresenceSend(nowMs: number): {
@@ -101,9 +87,7 @@ export function nextPresenceSend(nowMs: number): {
 }
 
 /**
- * ------------------
- * 差し替え可能な時計とタイマー
- * ------------------
+ * 🕐 差し替え可能な時計とタイマー
  * 現在時刻の取得とタイマー登録・解除を束ね、テストでは手動で進める時計へ差し替える。本番用の実装はタイマーをunrefし、プロセス終了を妨げない。
  */
 export interface PresenceClock {
@@ -125,9 +109,7 @@ const REAL_CLOCK: PresenceClock = {
 };
 
 /**
- * ------------------
- * PresenceCycleの生成引数
- * ------------------
+ * 📌 PresenceCycleの生成引数
  * 表示名と見守り文言、送信先コールバックを必須とし、時計は省略時に実時計を使う。sendが例外を投げても、PresenceCycle側でログに残して続ける。
  */
 export interface PresenceCycleOptions {
@@ -141,9 +123,7 @@ export interface PresenceCycleOptions {
 }
 
 /**
- * ------------------
- * 1分周期で表示を切り替えるプレゼンス制御
- * ------------------
+ * 🎨 1分周期で表示を切り替えるプレゼンス制御
  * Ready・再接続で稼働時間の起点と送信周期を始め、切断で起点とタイマーを捨てる。失敗状態では障害文面を固定表示して周期送信を止め、回復で通常周期へ戻す。送信失敗はログに残すだけで、例外を外へ出さない。
  */
 export class PresenceCycle {

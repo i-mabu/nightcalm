@@ -1,13 +1,11 @@
-// ------------------------------------------------------------
-// gts（ESLint＋Prettier）で代替できない項目だけを検査する。
+// 📌 gts（ESLint＋Prettier）で代替できない項目だけを検査する。
 // 整形・引用符・等価演算子・未使用変数・floating promise 等は gts lint が担い、
 // ここでは Prettier 設定値の固定、gts に無い禁止構文（mutable/default export、
 // namespace、const enum、any、{} 型、#private、Error 以外の throw、parseInt、
 // for-in、public 修飾子、Array<T> 表記、function 式など）と、
 // トップレベル export への JSDoc 有無を見る。
-// コメント枠形式・日本語コメント、kebab-case のファイル名、env 名・DB カラム名・
+// 絵文字付き1行コメント形式・日本語コメント、kebab-case のファイル名、env 名・DB カラム名・
 // 外部 API 由来の名前は、既存規約を優先する意図的逸脱として検査対象にしない。
-// ------------------------------------------------------------
 import {readdirSync, readFileSync, statSync} from 'node:fs';
 import {dirname, join, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -15,9 +13,7 @@ import {fileURLToPath} from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const problems = [];
 
-// -------------------
 // Prettier 設定の確認
-// -------------------
 const prettier = JSON.parse(
   readFileSync(join(root, '.prettierrc.json'), 'utf8'),
 );
@@ -47,9 +43,7 @@ if (prettier.arrowParens !== 'avoid') {
   );
 }
 
-// ------------------
-// 対象ファイルの列挙
-// ------------------
+// 📁 対象ファイルの列挙
 function* walk(dir) {
   for (const entry of readdirSync(dir)) {
     const path = join(dir, entry);
@@ -61,12 +55,10 @@ function* walk(dir) {
   }
 }
 
-// ------------------------------------------------------------
-// 文字列・コメントの除去
+// 📌 文字列・コメントの除去
 // 禁止パターンが文字列やコメント内の文字に反応しないよう、両者を空白へ置換する。
 // テンプレートリテラルの補間内も一括で除去するため、補間内の禁止構文は検出できない。
 // 誤検出でCIを止めるより、検出漏れを許す側に倒した割り切りである。
-// ------------------------------------------------------------
 function stripLiterals(source) {
   let out = '';
   let i = 0;
@@ -111,9 +103,7 @@ function stripLiterals(source) {
   return out;
 }
 
-// ------------------
-// 禁止パターン
-// ------------------
+// 📌 禁止パターン
 // 各要素は [正規表現, 違反時の説明, テストコードにも適用するか] の組。
 const RULES = [
   [/\bvar\s/, 'var は使わず const / let を使ってください', true],
@@ -226,9 +216,7 @@ for (const dir of ['src', 'tests']) {
         if (isTest && !appliesToTests) continue;
         if (pattern.test(line)) problems.push(`${at}: ${message}`);
       }
-      // -------------------------------
-      // 等価演算子（null 比較のみ例外）
-      // -------------------------------
+      // ⚠️ 等価演算子（null 比較のみ例外）
       const withoutNullCompare = line
         .replace(/[=!]=\s*null\b/g, '')
         .replace(/\bnull\s*[=!]=/g, '');
@@ -237,9 +225,7 @@ for (const dir of ['src', 'tests']) {
           `${at}: 等価は === / !== を使ってください（null 比較を除く）`,
         );
       }
-      // ------------------------------------
-      // 空の catch（理由コメントがあれば可）
-      // ------------------------------------
+      // 📌 空の catch（理由コメントがあれば可）
       if (/\bcatch\s*(\([^)]*\))?\s*\{\s*\}/.test(line)) {
         const nearby = rawLines
           .slice(Math.max(0, index - 2), index + 2)
@@ -250,9 +236,7 @@ for (const dir of ['src', 'tests']) {
       }
     });
 
-    // ------------------------------
-    // トップレベル export への JSDoc
-    // ------------------------------
+    // 📌 トップレベル export への JSDoc
     if (!isTest) {
       rawLines.forEach((line, index) => {
         if (

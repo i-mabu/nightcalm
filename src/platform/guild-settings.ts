@@ -2,9 +2,7 @@ import type {Store} from './database/index.js';
 import {logger} from './logger.js';
 
 /**
- * ------------------
- * サーバー設定の復元済みマップ
- * ------------------
+ * 🗺️ サーバー設定の復元済みマップ
  * 設定キーから JSON 復元済みの値への対応で、壊れた JSON のキーは含まれない。
  * 値の型は保証されず、取り出し時に getSetting で形を照合する前提である。
  */
@@ -31,9 +29,7 @@ function reportCorrupt(guildId: string, key: string, raw: string): void {
 }
 
 /**
- * ------------------
- * サーバー機能設定の読み書き
- * ------------------
+ * ⚙️ サーバー機能設定の読み書き
  * guild_feature_settings の JSON 文字列を復元・直列化する薄い層で、保存先の検証は Store 側に委ねる。
  * getAll は壊れた JSON のキーを落として警告を1回だけ出し、他のキーはそのまま返す。
  * set に null / undefined を渡すとそのキーを削除し、有限でない数値を含む値は TypeError にする。
@@ -113,9 +109,7 @@ function matchesFallbackShape(value: unknown, fallback: unknown): boolean {
 }
 
 /**
- * ------------------
- * 型付き設定値の取り出し
- * ------------------
+ * ⚙️ 型付き設定値の取り出し
  * キーが無い・値が null・fallback と形が合わない場合は fallback を返す。
  * 形の照合は配列か否かと typeof までで、オブジェクト内部の項目までは検証しない。
  */

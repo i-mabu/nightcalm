@@ -2,9 +2,7 @@ import type {DbContext} from './context.js';
 import {requireInteger, requireNonEmpty} from './shared.js';
 
 /**
- * ------------------
- * サイト通知カーソルの読み取り
- * ------------------
+ * 📨 サイト通知カーソルの読み取り
  * kind ごとの最終処理 ID を返し、未登録の kind は null で「まだ何も処理していない」を表す。
  * kind が空白だけなら例外にする。
  */
@@ -20,9 +18,7 @@ export function getSiteNotifyCursor(
 }
 
 /**
- * ------------------
- * サイト通知カーソルの前進
- * ------------------
+ * 📨 サイト通知カーソルの前進
  * 既存値と新しい lastId の大きい方を残す単調更新で、古い値の書き戻しではカーソルが戻らない。
  * updated_at は値が進まなかった場合も現在時刻へ更新する。負の lastId は例外にする。
  */

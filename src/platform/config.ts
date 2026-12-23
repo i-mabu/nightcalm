@@ -2,18 +2,14 @@ import {parseLogLevel} from './logger.js';
 import type {LogLevel} from './logger.js';
 
 /**
- * ------------------
- * ログレベルの再公開
- * ------------------
+ * 📝 ログレベルの再公開
  * logger.ts で定義する LogLevel を、設定読み込み側からも参照できるよう config 経由で公開する。
  * 値の集合そのものは logger 側が持ち、ここでは型だけを中継する。
  */
 export type {LogLevel};
 
 /**
- * ------------------
- * Bot 識別子の集合
- * ------------------
+ * 🤖 Bot 識別子の集合
  * 起動対象にできる5体（general / backstage / tsuyu / read_aloud_a / read_aloud_b）の識別子。
  * 環境変数名の接尾辞や DB の bot_id とは別物で、プロセス内の振り分けにだけ使う。
  */
@@ -21,9 +17,7 @@ export type BotId =
   'general' | 'backstage' | 'tsuyu' | 'read_aloud_a' | 'read_aloud_b';
 
 /**
- * ------------------
- * 全 Bot 識別子の一覧
- * ------------------
+ * 🤖 全 Bot 識別子の一覧
  * BotId の全値を定義順に並べた凍結済み配列で、all 指定時の起動順序もこの並びに従う。
  * 呼び出し側が書き換えられないよう Object.freeze 済みで、複製が要る場合はスプレッドで作る。
  */
@@ -36,9 +30,7 @@ export const BOT_IDS: readonly BotId[] = Object.freeze([
 ] as const);
 
 /**
- * ------------------
- * Bot 1体分の設定
- * ------------------
+ * ⚙️ Bot 1体分の設定
  * 表示名・プレゼンス文言・トークンと、そのトークンを読んだ環境変数名の組。
  * token が null の Bot は未設定であり、起動可否の判定は missingTokenBots に委ねる。
  * tokenEnvName と legacyTokenEnvName は不足時の案内用で、値そのものは含まない。
@@ -58,9 +50,7 @@ export interface BotConfig {
 }
 
 /**
- * ------------------
- * プロセス全体の設定
- * ------------------
+ * ⚙️ プロセス全体の設定
  * 5体の Bot 設定に加え、DB パス、音声・LLM・サイト連携の接続先、許可サーバー一覧、ログレベルを束ねる。
  * null 許容の項目は未設定を意味し、対応機能は無効化される前提で読む。
  * allowedGuildIds が空配列なら環境変数での許可指定が無い状態で、DB 側の許可リストだけが効く。
@@ -133,9 +123,7 @@ function pathWithDefault(
 ): string {
   const found = prefixed(env, suffix);
   if (found === null) return fallback;
-  // ------------------
-  // 制御文字そのものを検出・除去する正規表現のため無効化する
-  // ------------------
+  // 📌 制御文字そのものを検出・除去する正規表現のため無効化する
   // eslint-disable-next-line no-control-regex
   if (/[\u0000-\u001f\u007f]/.test(found.value)) {
     throw new Error(
@@ -318,9 +306,7 @@ const BOT_DEFINITIONS: ReadonlyArray<{
 ];
 
 /**
- * ------------------
- * 環境変数からの設定構築
- * ------------------
+ * ⚙️ 環境変数からの設定構築
  * NIGHTCALM_ 接頭辞を優先し、無ければ旧 P1228_ 接頭辞へフォールバックして Config を組み立てる。
  * URL・数値・Discord ID・言語コード・ログレベルの形式が不正なら、変数名を示して例外を投げ起動を止める。
  * 秘匿値を含む URL はエラーメッセージへ値を出さず、未設定の任意項目は null になる。
@@ -373,9 +359,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
 }
 
 /**
- * ------------------
- * 起動対象 Bot の選択
- * ------------------
+ * 🤖 起動対象 Bot の選択
  * 引数が無い・空・all のいずれかなら全5体を返し、BotId 1つならその1体だけを返す。
  * 大文字小文字と前後の空白は吸収するが、2つ以上の指定や未知の名前は例外にする。
  */
@@ -394,9 +378,7 @@ export function selectBotIds(argv: readonly string[]): BotId[] {
 }
 
 /**
- * ------------------
- * トークン未設定 Bot の抽出
- * ------------------
+ * 🔐 トークン未設定 Bot の抽出
  * 指定された Bot のうち token が null のものだけを、重複を除いて元の指定順に返す。
  * 全て設定済みなら空配列で、例外は投げない。
  */
@@ -410,9 +392,7 @@ export function missingTokenBots(
 }
 
 /**
- * ------------------
- * トークン重複グループの検出
- * ------------------
+ * 🔐 トークン重複グループの検出
  * 同じトークンを共有する Bot が2体以上いる組み合わせだけを列挙する。
  * token が null の Bot は比較対象から外し、重複が無ければ空配列を返す。
  */

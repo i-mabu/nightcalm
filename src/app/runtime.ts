@@ -13,9 +13,7 @@ import {installGuildGuard} from '../domains/access/guild-guard.js';
 import {isAllowlistEmpty} from '../domains/access/access.js';
 
 /**
- * ------------------
- * 1体分の実行時依存と停止口
- * ------------------
+ * 🧹 1体分の実行時依存と停止口
  * Bot1体が共有するDB・Client・プレゼンス・ヘルス監視・イベントバスと、停止時に逆順で呼ばれる後片付けの登録口を束ねる。onStopは停止開始後に登録されると、ためずにその場で実行される。
  */
 export interface BotRuntime {
@@ -34,9 +32,7 @@ export interface BotRuntime {
 }
 
 /**
- * ------------------
- * 起動済みBotの操作ハンドル
- * ------------------
+ * 🤖 起動済みBotの操作ハンドル
  * ログイン完了後にmainへ返す最小の取っ手で、BotIdとClient、元のruntime、停止関数だけを持つ。停止はruntime側と同一の処理で、二重に呼んでも後片付けは1回だけ走る。
  */
 export interface BotHandle {
@@ -59,9 +55,7 @@ async function runCleanup(
 }
 
 /**
- * ------------------
- * DB・Client・監視類の組み立て
- * ------------------
+ * 🗄️ DB・Client・監視類の組み立て
  * DBを開き、Client・許可ガード・プレゼンス・ヘルス監視を組み立てて返すが、ログインはしない。許可サーバーが1件も無ければ警告を残し、途中で失敗したら生成済みの監視・ガード・Client・DBを片付けて元の例外を投げ直す。
  */
 export function createBotRuntime(
@@ -179,9 +173,7 @@ export function createBotRuntime(
       try {
         teardown?.();
       } catch {
-        // ------------------
-        // 個別の後片付けの失敗で残りを止めないため無視する
-        // ------------------
+        // ⚠️ 個別の後片付けの失敗で残りを止めないため無視する
       }
     }
     if (client !== null) {
@@ -190,18 +182,14 @@ export function createBotRuntime(
     try {
       store.close();
     } catch {
-      // ------------------
-      // 元の起動失敗を優先し、DBを閉じる失敗で上書きしない
-      // ------------------
+      // ⚠️ 元の起動失敗を優先し、DBを閉じる失敗で上書きしない
     }
     throw error;
   }
 }
 
 /**
- * ------------------
- * Ready時のスラッシュコマンド一括登録
- * ------------------
+ * 🤖 Ready時のスラッシュコマンド一括登録
  * ClientReadyを1回だけ待ち、アプリケーションコマンド全体を渡された一覧で置き換える。空配列を渡すと既存コマンドを消すことになり、登録失敗はログに残すだけでBotの稼働は止めない。
  */
 export function installCommandSync(
@@ -230,9 +218,7 @@ export function installCommandSync(
 }
 
 /**
- * ------------------
- * トークン検証とログイン
- * ------------------
+ * 🔐 トークン検証とログイン
  * nullや空白だけのトークンはログイン前に例外にし、ログイン失敗時もruntimeを止めてから例外を投げ直す。成功した場合だけBotHandleを返す。
  */
 export async function loginBot(

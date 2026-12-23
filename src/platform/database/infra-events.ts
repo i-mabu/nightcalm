@@ -13,9 +13,7 @@ import type {
 } from './rows.js';
 
 /**
- * ------------------
- * Gateway セッションの現在値
- * ------------------
+ * 📌 Gateway セッションの現在値
  * 再開用 URL とセッション ID、受信済み最大シーケンス、Bot 自身のユーザー ID の組である。
  * 空文字列は未取得、lastSequence の -1 は未受信を表す。
  */
@@ -29,9 +27,7 @@ export interface GatewaySession {
 }
 
 /**
- * ------------------
- * セッションの読み込み
- * ------------------
+ * 📁 セッションの読み込み
  * gateway_sessions の行を GatewaySession 形で返し、未登録の Bot は空値と -1 の初期状態になる。
  * null は返さないため、呼び出し側は空かどうかで初回接続を判断する。
  */
@@ -58,9 +54,7 @@ export function loadSession(ctx: DbContext, botId: string): GatewaySession {
 }
 
 /**
- * ------------------
- * セッション行の参照
- * ------------------
+ * 📌 セッション行の参照
  * gateway_sessions の生の行を返し、未登録なら null になる。updated_at が要る場合に使う。
  */
 export function getGatewaySessionRow(
@@ -75,9 +69,7 @@ export function getGatewaySessionRow(
 }
 
 /**
- * ------------------
- * セッションの初期化
- * ------------------
+ * 🚀 セッションの初期化
  * session_id と resume_gateway_url を空に、last_sequence を -1 へ戻す。行自体は消さない。
  * bot_user_id は残し、対象行が無くても例外にはならない。
  */
@@ -90,9 +82,7 @@ export function clearSession(ctx: DbContext, botId: string): void {
 }
 
 /**
- * ------------------
- * 受信箱へ入れるイベント
- * ------------------
+ * 🎯 受信箱へ入れるイベント
  * eventId が一意キー、orderingKey が同順序グループ、payloadJson が本文の JSON 文字列である。
  * occurredAt は発生時刻で、受信時刻は保存時に別途刻む。
  */
@@ -110,9 +100,7 @@ export interface InboxEvent {
 }
 
 /**
- * ------------------
- * セッション更新とイベント受信の記録
- * ------------------
+ * 📝 セッション更新とイベント受信の記録
  * 即時取引の中で bots と gateway_sessions を upsert し、event があれば event_inbox へ pending で入れる。
  * 空文字列のセッション項目では既存値を消さず、last_sequence は大きい方を残して後退させない。
  * 同じ eventId の再受信は INSERT OR IGNORE で捨て、event が null ならセッション更新だけを行い、Bot の不一致・payload の JSON 不正・-1 未満のシーケンスは取引前に例外にする。
@@ -191,9 +179,7 @@ export function recordDispatch(
 }
 
 /**
- * ------------------
- * 受信イベント行の参照
- * ------------------
+ * 🎯 受信イベント行の参照
  * event_id で event_inbox を1行引き、無ければ null を返す。
  */
 export function getEventInboxRow(
@@ -208,9 +194,7 @@ export function getEventInboxRow(
 }
 
 /**
- * ------------------
- * 受信イベントの一覧
- * ------------------
+ * 🎯 受信イベントの一覧
  * 対象 Bot の行を受信時刻の降順に返し、status を渡すとその状態だけへ絞る。
  * 件数は既定100・最大1000へ丸める。
  */
@@ -235,9 +219,7 @@ export function listEventInbox(
 }
 
 /**
- * ------------------
- * 確保済みイベント
- * ------------------
+ * 🎯 確保済みイベント
  * 確保後の行と leaseToken、今回を含めた試行回数の組である。
  * ack / nack にはこの leaseToken が必要で、期限切れ後に再確保されると古いトークンは無効になる。
  */
@@ -248,9 +230,7 @@ export interface ClaimedEvent {
 }
 
 /**
- * ------------------
- * 処理対象イベントの確保
- * ------------------
+ * 🔧 処理対象イベントの確保
  * 即時取引の中で、リース切れかつ試行上限到達の processing 行をデッドレターへ移してから1件を選ぶ。
  * 候補は not_before とリース期限を過ぎ、試行上限未満で、同 orderingKey の先行未完了が無いものに限る。
  * INTERACTION_CREATE を優先し次に受信順で選び、候補が無ければ null を返し、確保時は attempts を1増やして leaseSeconds 後の期限と新しいトークンを刻む。
@@ -327,9 +307,7 @@ export function claimEvent(
 }
 
 /**
- * ------------------
- * イベント処理完了の記録
- * ------------------
+ * 🔧 イベント処理完了の記録
  * leaseToken が一致する processing 行だけを acked へ移し、リース情報を消す。
  * 一致する行が無ければ、期限切れか他ワーカーの確保として例外にする。
  */
@@ -354,9 +332,7 @@ export function ackEvent(
 }
 
 /**
- * ------------------
- * イベント処理失敗の記録
- * ------------------
+ * ⚠️ イベント処理失敗の記録
  * 即時取引の中で leaseToken の一致を確認し、試行上限到達ならデッドレターへ移して dead にする。
  * 上限未満なら pending へ戻し、2の attempts 乗秒（最大256秒）の遅延後に再試行可能にする。
  * トークンが一致しなければ例外にし、行は変更しない。
@@ -429,9 +405,7 @@ export function nackEvent(
 }
 
 /**
- * ------------------
- * デッドレター行の参照
- * ------------------
+ * 📌 デッドレター行の参照
  * event_id で event_dead_letters を1行引き、無ければ null を返す。
  */
 export function getEventDeadLetter(
@@ -446,9 +420,7 @@ export function getEventDeadLetter(
 }
 
 /**
- * ------------------
- * デッドレターの一覧
- * ------------------
+ * 📌 デッドレターの一覧
  * 作成時刻の降順に返し、botId を渡すとその Bot の分だけへ絞る。
  * 件数は既定1000・最大10000へ丸める。
  */
@@ -473,9 +445,7 @@ export function listEventDeadLetters(
 }
 
 /**
- * ------------------
- * デッドレターへの直接投入
- * ------------------
+ * 📌 デッドレターへの直接投入
  * event_id 主キーで upsert し、既存行は理由・試行回数・本文ごと置き換える。
  * created_at は呼び出し側でなく保存時刻を刻む。
  */
@@ -500,9 +470,7 @@ export function insertEventDeadLetter(
 }
 
 /**
- * ------------------
- * 期限切れイベントの整理
- * ------------------
+ * 🕐 期限切れイベントの整理
  * 保持期限を過ぎた event_inbox を500件ずつの即時取引で消し、未完了だった分は先にデッドレターへ退避する。
  * 古いデッドレターの payload_json は空オブジェクトへ潰し、期限切れの冪等キーも消す。
  * 戻り値は event_inbox から消した総件数で、retentionHours が1未満なら例外にする。

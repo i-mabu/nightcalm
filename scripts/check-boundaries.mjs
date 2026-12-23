@@ -1,9 +1,7 @@
-// ------------------------------------------------------------
-// レイヤー間の import 方向を検査する。許可方向は下の ALLOWED が正で、
+// 📌 レイヤー間の import 方向を検査する。許可方向は下の ALLOWED が正で、
 // platform は最下層、app は最上層。逆向き import が1件でもあれば終了コード1で落とす。
 // src/index.ts は入口シムで、app と platform への import だけを許す。
 // 逆に入口シムを import するファイルがあれば違反として数える。
-// ------------------------------------------------------------
 import {readdirSync, readFileSync, statSync} from 'node:fs';
 import {dirname, join, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';

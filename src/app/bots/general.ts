@@ -13,9 +13,7 @@ import {createBotRuntime, installCommandSync, loginBot} from '../runtime.js';
 import type {BotHandle} from '../runtime.js';
 
 /**
- * ------------------
- * 星燈（general）の組み立てとログイン
- * ------------------
+ * 📝 星燈（general）の組み立てとログイン
  * Guildsだけの最小Intentでruntimeを作り、星燈用イベントとコマンド一覧を登録してからログインする。Ready時点では参加中の全サーバーへ初期処理を回し、サーバーごとの失敗はログに残して他へ進む。
  */
 export async function startGeneralBot(config: Config): Promise<BotHandle> {

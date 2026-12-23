@@ -17,9 +17,7 @@ import {auditAdminAction} from '../shared/audit.js';
 import {truncateLines, truncateWithEllipsis} from '../../platform/text.js';
 
 /**
- * ------------------
- * 影縫が引き受けるゲーム管理コマンド名
- * ------------------
+ * 🤖 影縫が引き受けるゲーム管理コマンド名
  * dispatchBackstageCommand が裏方コマンドと並べて許可判定に使う3件。
  * 星燈側ではこの名前を受け付けない。
  */
@@ -55,9 +53,7 @@ const OUTCOME_LABELS: Readonly<Record<string, string>> = {
 };
 
 /**
- * ------------------
- * 影縫のゲーム管理コマンド応答
- * ------------------
+ * 🤖 影縫のゲーム管理コマンド応答
  * game-points の増減は interaction.id を冪等キーに記録し、監査ログにも残す。
  * game-logs は直近20件まで、game-stats は全体とゲーム別の集計を本人のみに見せる。想定内の失敗は文面で返し、それ以外は投げ直す。
  */

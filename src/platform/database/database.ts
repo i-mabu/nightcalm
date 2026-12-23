@@ -16,9 +16,7 @@ import * as invites from './invites.js';
 import * as recruitments from './recruitments.js';
 
 /**
- * ------------------
- * DB を開くときの指定
- * ------------------
+ * 🗄️ DB を開くときの指定
  * path はファイルパスか :memory: で、hooks は時計・乱数の差し替え、migrate を false にすると migration を流さない。
  * allowedGuildIds は環境変数由来の許可サーバーで、DB の許可・遮断リストより優先される。
  */
@@ -33,9 +31,7 @@ export interface OpenOptions {
 }
 
 /**
- * ------------------
- * 保存処理の集約窓口
- * ------------------
+ * 📁 保存処理の集約窓口
  * 各保存モジュールの関数へ DbContext と設定済み許可リストを束ねて委譲するファサードで、SQL は持たない。
  * raw は接続本体への逃げ道、ping は SELECT 1 による疎通確認、close は接続の終了である。
  * メソッドの戻り値・例外・冪等性は委譲先の関数の約束をそのまま引き継ぐ。
@@ -532,9 +528,7 @@ export class Store {
 }
 
 /**
- * ------------------
- * SQLite 接続の開始
- * ------------------
+ * 🗄️ SQLite 接続の開始
  * 親ディレクトリを作り、busy_timeout 5秒・WAL・外部キー有効・synchronous FULL で開く。
  * ファイル DB で WAL へ切り替わらなければ例外にし、初期化の途中失敗では接続を閉じてから投げ直す。
  * migrate が false でない限り未適用 migration を適用してから Store を返す。

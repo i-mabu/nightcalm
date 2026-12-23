@@ -6,9 +6,7 @@ import type {
 } from './rows.js';
 
 /**
- * ------------------
- * 機能設定のキー値マップ取得
- * ------------------
+ * 🗺️ 機能設定のキー値マップ取得
  * guild_feature_settings の全キーを、JSON 文字列のまま Map で返す。復元は呼び出し側の仕事である。
  * 設定が無いサーバーは空の Map になる。
  */
@@ -27,9 +25,7 @@ export function getGuildFeatureSettings(
 }
 
 /**
- * ------------------
- * 機能設定1キーの取得
- * ------------------
+ * ⚙️ 機能設定1キーの取得
  * 指定キーの JSON 文字列だけを返し、無ければ null になる。
  * 全キー取得と違い、メッセージごとの判定でも他キーの復元を伴わない。
  */
@@ -49,9 +45,7 @@ export function getGuildFeatureSetting(
 }
 
 /**
- * ------------------
- * 機能設定1キーの保存
- * ------------------
+ * ⚙️ 機能設定1キーの保存
  * guild_feature_settings へ (guild_id, setting_key) 主キーで upsert する。
  * キーは100文字まで、値は16KiB までで、JSON として不正な値や空の guild_id は例外にする。
  */
@@ -81,9 +75,7 @@ export function setGuildFeatureSetting(
 }
 
 /**
- * ------------------
- * 機能設定1キーの削除
- * ------------------
+ * ⚙️ 機能設定1キーの削除
  * 指定キーの行を消す。元々無いキーでも例外にはならず、何も起きない。
  */
 export function deleteGuildFeatureSetting(
@@ -99,9 +91,7 @@ export function deleteGuildFeatureSetting(
 }
 
 /**
- * ------------------
- * 機能設定の行一覧
- * ------------------
+ * ⚙️ 機能設定の行一覧
  * guild_feature_settings の行を setting_key 昇順で、updated_at 込みの生の形で返す。
  */
 export function listGuildFeatureSettings(
@@ -116,9 +106,7 @@ export function listGuildFeatureSettings(
 }
 
 /**
- * ------------------
- * サーバー内ブラックリストへの追加
- * ------------------
+ * 📌 サーバー内ブラックリストへの追加
  * guild_user_blacklist へ upsert し、既存行は reason と created_at を新しい値へ置き換える。
  * reason は500コードポイントまでで、空の guild_id / user_id は例外にする。
  */
@@ -145,9 +133,7 @@ export function addGuildBlacklist(
 }
 
 /**
- * ------------------
- * サーバー内ブラックリストからの削除
- * ------------------
+ * 📌 サーバー内ブラックリストからの削除
  * 指定メンバーの行を消す。登録が無い場合も例外にはならない。
  */
 export function removeGuildBlacklist(
@@ -163,9 +149,7 @@ export function removeGuildBlacklist(
 }
 
 /**
- * ------------------
- * ブラックリスト登録の判定
- * ------------------
+ * 📌 ブラックリスト登録の判定
  * guild_user_blacklist に (guild_id, user_id) の行があるかどうかを EXISTS で判定する。
  */
 export function isGuildBlacklisted(
@@ -182,9 +166,7 @@ export function isGuildBlacklisted(
 }
 
 /**
- * ------------------
- * ブラックリストの一覧
- * ------------------
+ * 📌 ブラックリストの一覧
  * 対象サーバーの登録を user_id 昇順で、reason と created_at 込みで返す。
  */
 export function listGuildBlacklist(
@@ -199,9 +181,7 @@ export function listGuildBlacklist(
 }
 
 /**
- * ------------------
- * 固定メッセージの設定値
- * ------------------
+ * ⚙️ 固定メッセージの設定値
  * 掲示先チャンネルと本文に、掲示中の messageId を添えた形である。
  * messageId が空文字列なら未掲示で、次回掲示時に ID が埋まる。
  */
@@ -213,9 +193,7 @@ export interface StickyMessage {
 }
 
 /**
- * ------------------
- * 固定メッセージ設定の保存
- * ------------------
+ * ⚙️ 固定メッセージ設定の保存
  * sticky_messages へ (guild_id, channel_id) 主キーで upsert し、本文と掲示中 ID を同時に置き換える。
  * 本文は空白のみ不可・2000コードポイントまでで、空の guildId / channelId も例外にする。
  */
@@ -244,9 +222,7 @@ export function setStickyMessage(ctx: DbContext, sticky: StickyMessage): void {
 }
 
 /**
- * ------------------
- * 固定メッセージ設定の参照
- * ------------------
+ * ⚙️ 固定メッセージ設定の参照
  * 対象チャンネルの設定を StickyMessage 形で返し、未設定なら null になる。
  */
 export function getStickyMessage(
@@ -274,9 +250,7 @@ export function getStickyMessage(
 }
 
 /**
- * ------------------
- * 固定メッセージ設定の一覧
- * ------------------
+ * ⚙️ 固定メッセージ設定の一覧
  * 対象サーバーの設定行を channel_id 昇順で生の行のまま返す。
  */
 export function listStickyMessages(
@@ -291,9 +265,7 @@ export function listStickyMessages(
 }
 
 /**
- * ------------------
- * 固定メッセージ設定の削除
- * ------------------
+ * ⚙️ 固定メッセージ設定の削除
  * 設定行を消すだけで、掲示済みメッセージ自体の削除は呼び出し側が行う。
  * 設定が無いチャンネルでも例外にはならない。
  */
@@ -310,9 +282,7 @@ export function removeStickyMessage(
 }
 
 /**
- * ------------------
- * 掲示中メッセージ ID の付け替え
- * ------------------
+ * 📨 掲示中メッセージ ID の付け替え
  * 現在の message_id が oldMessageId と一致する場合だけ newMessageId へ更新する楽観的更新である。
  * 一致する行が1件でなければ、設定が並行して変わったものとして例外にする。
  */

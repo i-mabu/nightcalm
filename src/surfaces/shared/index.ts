@@ -1,7 +1,5 @@
 /**
- * ------------------
- * 共通部品の公開範囲
- * ------------------
+ * 📌 共通部品の公開範囲
  * deps・shared・state・commands・reply・keyed-mutex・invite-handler・
  * invite-tracker の各モジュールが公開する名前を shared 入口に集める。audit・discord-ops・
  * commands-backstage は含めないため、それらは各ファイルから直接参照する。

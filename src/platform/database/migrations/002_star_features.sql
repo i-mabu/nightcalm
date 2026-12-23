@@ -1,12 +1,8 @@
--- ------------------
--- 002 機能系テーブル
--- ------------------
+-- 🗄️ 002 機能系テーブル
 -- サーバー機能設定、ブラックリスト、固定メッセージ、ポイント口座と台帳、ショップ、所持品、おみくじ、実行結果保存の9テーブルを作る。
 -- 全て IF NOT EXISTS で、001 の基盤テーブルへは列を足さない。
 
--- ------------------
--- サーバー機能設定・ブラックリスト・固定メッセージ
--- ------------------
+-- ⚙️ サーバー機能設定・ブラックリスト・固定メッセージ
 CREATE TABLE IF NOT EXISTS guild_feature_settings (
     guild_id TEXT NOT NULL,
     setting_key TEXT NOT NULL,
@@ -32,9 +28,7 @@ CREATE TABLE IF NOT EXISTS sticky_messages (
     PRIMARY KEY (guild_id, channel_id)
 );
 
--- ------------------
--- ポイント口座と台帳
--- ------------------
+-- 📌 ポイント口座と台帳
 CREATE TABLE IF NOT EXISTS point_accounts (
     guild_id TEXT NOT NULL,
     user_id TEXT NOT NULL,
@@ -56,9 +50,7 @@ CREATE TABLE IF NOT EXISTS point_ledger (
 );
 CREATE INDEX IF NOT EXISTS idx_point_ledger_user ON point_ledger(guild_id, user_id, created_at);
 
--- ------------------
--- ショップ商品と所持品
--- ------------------
+-- 📌 ショップ商品と所持品
 CREATE TABLE IF NOT EXISTS shop_items (
     guild_id TEXT NOT NULL,
     item_id TEXT NOT NULL,
@@ -78,9 +70,7 @@ CREATE TABLE IF NOT EXISTS user_inventory (
     PRIMARY KEY (guild_id, user_id, item_id)
 );
 
--- ------------------
--- おみくじ記録と冪等な実行結果
--- ------------------
+-- 📝 おみくじ記録と冪等な実行結果
 CREATE TABLE IF NOT EXISTS omikuji_draws (
     guild_id TEXT NOT NULL,
     user_id TEXT NOT NULL,

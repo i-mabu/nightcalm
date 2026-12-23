@@ -15,9 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # ------------------
-          # 全履歴の取得
-          # ------------------
+          # 📝 全履歴の取得
           # 公開前スキャンが git 履歴まで走査するため、浅いクローンにしない。
           fetch-depth: 0
       - uses: actions/setup-node@v7
@@ -42,9 +40,7 @@ jobs:
         run: npm run format:check
       - name: Test
         run: npm test
-      # ------------------
-      # 依存関係の脆弱性監査
-      # ------------------
+      # 📌 依存関係の脆弱性監査
       # high 以上はCIを落とす。medium 以下は Dependabot の週次PRで追跡し、ここでは止めない。
       - name: Audit (high and above)
         run: npm audit --audit-level=high

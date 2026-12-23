@@ -10,9 +10,7 @@ function unixSeconds(ms: number): number {
 }
 
 /**
- * ------------------
- * 招待コードからのURL組み立て
- * ------------------
+ * 📌 招待コードからのURL組み立て
  * コードをURLエンコードしてdiscord.gg形式にし、表示用リンクとしてそのまま使える形にする。コードの実在確認はしない。
  */
 export function inviteUrl(code: string): string {
@@ -32,9 +30,7 @@ function fitDescription(lines: readonly string[]): string {
 }
 
 /**
- * ------------------
- * 招待リンク作成ログのEmbed
- * ------------------
+ * 📝 招待リンク作成ログのEmbed
  * 作成者・リンク・招待先チャンネルを並べ、Bot経由の作成では作成者欄にコマンド名を添える。招待先が不明なら「不明」と出し、コード中の ] はリンク表示を壊さないよう除く。
  */
 export function inviteCreatedEmbed(args: {
@@ -71,9 +67,7 @@ export function inviteCreatedEmbed(args: {
 }
 
 /**
- * ------------------
- * メンバー参加ログのEmbed
- * ------------------
+ * 👤 メンバー参加ログのEmbed
  * 参加メンバー・招待者・使用リンクを並べ、招待者と実績が両方ある場合だけ実績欄を足す。招待者やコードが不明な場合は、その旨を欄に出す。
  */
 export function joinEmbed(args: {
@@ -112,9 +106,7 @@ export function joinEmbed(args: {
 }
 
 /**
- * ------------------
- * メンバー退出ログのEmbed
- * ------------------
+ * 👤 メンバー退出ログのEmbed
  * 退出メンバーと招待者を並べ、参加日時が記録されている場合だけ絶対・相対の両表記で添える。招待者が不明なら「不明」と出す。
  */
 export function leaveEmbed(args: {
@@ -145,9 +137,7 @@ export function leaveEmbed(args: {
 }
 
 /**
- * ------------------
- * 招待実績の照会結果Embed
- * ------------------
+ * 📌 招待実績の照会結果Embed
  * 累計・在籍中・退出の3件数を並べ、専用招待リンクが登録されている場合だけそのリンク欄を足す。
  */
 export function statsEmbed(args: {
@@ -174,9 +164,7 @@ export function statsEmbed(args: {
 }
 
 /**
- * ------------------
- * 招待ランキングのEmbed
- * ------------------
+ * 📌 招待ランキングのEmbed
  * 渡された順のまま順位を振り、在籍数を主表示にする。記録が無ければ空である旨を説明文に出し、行数が多い場合は説明文の上限に収まる範囲で打ち切る。
  */
 export function rankingEmbed(entries: readonly RankingEntry[]): EmbedBuilder {
@@ -196,9 +184,7 @@ export function rankingEmbed(entries: readonly RankingEntry[]): EmbedBuilder {
 }
 
 /**
- * ------------------
- * 最近の参加記録のEmbed
- * ------------------
+ * 📝 最近の参加記録のEmbed
  * 参加したメンバーと招待者を相対時刻付きで並べ、退出済みには印を付ける。記録が0件ならその旨を説明文に置き、行が多すぎる場合は上限を超える分を落とす。
  */
 export function recentEmbed(joins: readonly InviteJoinRecord[]): EmbedBuilder {

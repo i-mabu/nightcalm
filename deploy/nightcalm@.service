@@ -11,9 +11,7 @@ EnvironmentFile=/etc/nightcalm/%i.env
 ExecStart=/usr/bin/node /opt/nightcalm/dist/src/index.js %i
 Restart=on-failure
 RestartSec=5
-# ------------------
-# 停止時の猶予
-# ------------------
+# 🧹 停止時の猶予
 # SIGTERM を受けたプロセスが接続とDBを閉じ終えるまで待つ上限。
 # これを過ぎると systemd が SIGKILL で強制終了する。
 TimeoutStopSec=30

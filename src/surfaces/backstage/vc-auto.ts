@@ -27,9 +27,7 @@ import {
 import type {VcAutoLobby, VcAutoTemp} from './vc-auto-logic.js';
 
 /**
- * ------------------
- * 一時VCの命名・設定解析の公開
- * ------------------
+ * ⚙️ 一時VCの命名・設定解析の公開
  * vc-auto-logic.js の命名（tempVoiceChannelName・numberedVoiceChannelName・
  * toKanjiNumeral・deriveBanquetBaseName）、採番（takeNextVcNumber）、
  * 保存値解析（parseVcAutoLobbies・parseVcAutoTemps・parseVcAutoCounters）
@@ -50,9 +48,7 @@ export {
 } from './vc-auto-logic.js';
 
 /**
- * ------------------
- * vc-autoコマンドの登録・解除・一覧
- * ------------------
+ * 🤖 vc-autoコマンドの登録・解除・一覧
  * vc-auto 以外のコマンドでは false を返し、
  * set はロビー登録（ユーザー名方式は生成先カテゴリー必須、
  * 採番方式は基礎名を base 指定かロビー名から決める）、remove は登録解除、
@@ -303,9 +299,7 @@ async function resolveNumberedCategory(
 }
 
 /**
- * ------------------
- * ボイス状態変化への一時VC追随
- * ------------------
+ * 🔄 ボイス状態変化への一時VC追随
  * 同一サーバーの処理を直列化し、登録ロビーへ入ったメンバーには一時VCを作って移動させ、
  * 空になった一時VCは削除する。既に自分の一時VCを持つメンバーには二重に作らず、作成・
  * 移動に失敗した一時VCは掃除して孤児を残さない。_settings 引数は使わず、
@@ -452,9 +446,7 @@ async function handleVcAutoVoiceLocked(
 }
 
 /**
- * ------------------
- * 残留一時VCの掃除
- * ------------------
+ * 📌 残留一時VCの掃除
  * サーバー参加・起動時の初期化から呼ばれ、
  * 在室者がいない登録済み一時VCを削除して一覧から外す。
  * 既に消えているチャンネルは一覧から外すだけとし、削除失敗分は次回の掃除に残す。

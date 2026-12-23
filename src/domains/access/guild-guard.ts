@@ -6,25 +6,19 @@ import {notifyOps, snapshotFromGuild} from './ops-notify.js';
 import type {OpsNotificationKind} from './ops-notify.js';
 
 /**
- * ------------------
- * 参加サーバーの定期走査間隔
- * ------------------
+ * 📌 参加サーバーの定期走査間隔
  * Ready後に参加中サーバーを再点検する間隔（ミリ秒）を表す。参加イベントを取りこぼしても、この周期で未許可サーバーを検知して退出を試みる。
  */
 export const GUILD_GUARD_SCAN_MS = 60_000;
 
 /**
- * ------------------
- * サーバーごとのアクセス判定結果
- * ------------------
+ * 📌 サーバーごとのアクセス判定結果
  * allowedは滞在可、blockedはブラックリスト登録済み、unknownは許可の証跡が無い状態を表す。blockedとunknownはどちらも退出対象だが、運用通知の種別が分かれる。
  */
 export type GuildAccessDecision = 'allowed' | 'blocked' | 'unknown';
 
 /**
- * ------------------
- * 設定・ブラックリスト・DB許可の優先判定
- * ------------------
+ * ⚙️ 設定・ブラックリスト・DB許可の優先判定
  * 設定値で許可されたサーバーを最優先にallowedとし、次にブラックリストをblocked、最後にDB許可の有無でallowedとunknownを分ける。空文字のIDは判定材料が無いものとしてunknownを返す。
  */
 export function decideGuildAccess(
@@ -38,9 +32,7 @@ export function decideGuildAccess(
 }
 
 /**
- * ------------------
- * 未許可サーバーの退出ガード設置
- * ------------------
+ * 📌 未許可サーバーの退出ガード設置
  * 参加イベントとReady後の定期走査で未許可サーバーから退出し、運用通知は参加中の間サーバーごとに1回だけ送る。退出に失敗したサーバーは次回走査で再試行し、返した停止関数で走査タイマーとリスナーを外す。
  */
 export function installGuildGuard(args: {

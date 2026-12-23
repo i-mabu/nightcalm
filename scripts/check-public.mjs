@@ -1,8 +1,6 @@
-// ------------------------------------------------------------
-// 公開リポジトリに置けない情報（秘密情報らしき文字列、実IDらしき数値、旧名称など）が
+// 🔐 公開リポジトリに置けない情報（秘密情報らしき文字列、実IDらしき数値、旧名称など）が
 // 作業ツリーに混入していないかを検査する。--history 指定時は git 履歴も走査する。
 // 一致した行そのものは出力しない。秘密情報をCIログへ再掲しないためである。
-// ------------------------------------------------------------
 import {execFileSync} from 'node:child_process';
 import {readdirSync, readFileSync, statSync} from 'node:fs';
 import {dirname, join, relative, resolve, sep} from 'node:path';

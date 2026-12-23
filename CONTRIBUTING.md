@@ -81,15 +81,13 @@ where they conflict. They are deliberate; do not "fix" them in a pull
 request.
 
 - **Comment headings and language**: section headings in comments use
-  the project's framed format (`------- ○○ -----------` /
-  `=========== ○○ ======` for one line, or a block framed by
-  `------------------` / `==============`), and comment bodies are
+  the project's one-line emoji format (for example `// 📌 ○○`), and
+  comment bodies are
   written in Japanese. Proper nouns, technical terms, code identifiers,
   API names, environment variable names, URLs, JSDoc tags, and keywords
   such as TODO stay in their original form. This applies to JSDoc,
   TODO, and license comments too; behavior-affecting directive comments
-  keep their tokens intact inside the frame. This framing deliberately
-  overrides the guide's rule against boxing comments in drawn frames.
+  keep their tokens intact.
 - **File names**: kebab-case (`commands-backstage.ts`,
   `guild-guard.ts`), not the guide's naming for files.
 - **Externally dictated names**: environment variable names

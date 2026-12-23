@@ -4,9 +4,7 @@ import {
 } from '../../platform/guild-settings.js';
 
 /**
- * ------------------
- * メッセージ報酬と抽選の数値設定
- * ------------------
+ * ⚙️ メッセージ報酬と抽選の数値設定
  * 1メッセージあたりの付与・クールダウン秒・1日の上限と、抽選の費用・当選時の追加報酬・当選確率（%）を保持する。保存形式もこのキー名のまま使う。
  */
 export interface GameConfig {
@@ -19,9 +17,7 @@ export interface GameConfig {
 }
 
 /**
- * ------------------
- * 未設定サーバー向けの初期値
- * ------------------
+ * ⚙️ 未設定サーバー向けの初期値
  * サーバー設定にgameが無い、または項目が欠けた場合に補う既定値を表す。resolveGameConfigはこの値を土台にして保存値を上書きする。
  */
 export const GAME_DEFAULTS: Readonly<GameConfig> = {
@@ -34,9 +30,7 @@ export const GAME_DEFAULTS: Readonly<GameConfig> = {
 };
 
 /**
- * ------------------
- * 設定キーの列挙順
- * ------------------
+ * ⚙️ 設定キーの列挙順
  * GAME_DEFAULTSのキー順をそのまま保持し、保存値の走査と設定項目の列挙で共有する。キーを増やす場合は、既定値と許容範囲の追加も必要になる。
  */
 export const GAME_CONFIG_KEYS: ReadonlyArray<keyof GameConfig> = Object.keys(
@@ -54,9 +48,7 @@ const GAME_CONFIG_RANGES: Record<keyof GameConfig, readonly [number, number]> =
   };
 
 /**
- * ------------------
- * 保存値の検証と範囲への丸め
- * ------------------
+ * 🧪 保存値の検証と範囲への丸め
  * オブジェクトでない保存値や数値でない項目は既定値のまま残し、数値は切り捨てて項目ごとの許容範囲へ収める。未知のキーは無視する。
  */
 export function resolveGameConfig(raw: unknown): GameConfig {
@@ -74,9 +66,7 @@ export function resolveGameConfig(raw: unknown): GameConfig {
 }
 
 /**
- * ------------------
- * サーバー設定からのゲーム設定取得
- * ------------------
+ * ⚙️ サーバー設定からのゲーム設定取得
  * GuildSettingsMapのgame項目を取り出してresolveGameConfigへ通す。未設定のサーバーでも、欠けのない設定が返る。
  */
 export function gameConfigOf(settings: GuildSettingsMap): GameConfig {
@@ -84,9 +74,7 @@ export function gameConfigOf(settings: GuildSettingsMap): GameConfig {
 }
 
 /**
- * ------------------
- * 保存完了メッセージへの整形
- * ------------------
+ * 📁 保存完了メッセージへの整形
  * 設定値を1行の完了文面へ埋め込む。単なる要約表示ではなく、保存直後の返信に使う前提の文面になる。
  */
 export function formatGameConfigSummary(config: GameConfig): string {

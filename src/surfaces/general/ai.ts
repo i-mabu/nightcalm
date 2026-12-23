@@ -4,9 +4,7 @@ import type {GuildDeps} from '../shared/deps.js';
 import {errorMessage, truncateToCodePoints} from '../shared/shared.js';
 
 /**
- * ------------------
- * 星燈AIのシステムプロンプト
- * ------------------
+ * 📌 星燈AIのシステムプロンプト
  * chatWithAi が全リクエストの先頭に固定で付ける。会話履歴は保持しないため、
  * 人格と回答の長さの指示はこの1文だけに依存する。
  */
@@ -16,9 +14,7 @@ export const AI_SYSTEM_PROMPT =
 const AI_TIMEOUT_MS = 120_000;
 
 /**
- * ------------------
- * AI同時実行の競合エラー
- * ------------------
+ * ⚠️ AI同時実行の競合エラー
  * モジュール全体で同時に1件しか受け付けないため、実行中に来た質問は待たせず
  * このエラーで即座に断る。handleAiCommand はこれだけを「集中している」案内に振り分ける。
  */
@@ -30,9 +26,7 @@ export class AiBusyError extends Error {
 }
 
 /**
- * ------------------
- * chat completions リクエスト本文の組み立て
- * ------------------
+ * 🌐 chat completions リクエスト本文の組み立て
  * model は指定せず、接続先サーバーの既定モデルに任せる。応答上限は400トークン、
  * temperature は0.7で固定し、利用者ごとの調整は受け付けない。
  */
@@ -48,9 +42,7 @@ export function buildAiRequestBody(prompt: string): Record<string, unknown> {
 }
 
 /**
- * ------------------
- * AI応答からの本文抽出
- * ------------------
+ * 📌 AI応答からの本文抽出
  * choices の先頭1件の message.content だけを見る。文字列でない場合と空白だけの場合は
  * 例外にし、本文がある場合は前後の空白を落とさずそのまま返す。
  */
@@ -68,9 +60,7 @@ export function extractAiContent(payload: unknown): string {
 let aiInFlight = false;
 
 /**
- * ------------------
- * AI接続先URLの正規化
- * ------------------
+ * 🌐 AI接続先URLの正規化
  * http / https 以外と解釈できない文字列は例外にする。末尾のスラッシュを落として
  * chatWithAi が /v1/chat/completions を連結できる形にそろえる。
  */
@@ -88,9 +78,7 @@ export function normalizeLlamaBaseUrl(baseUrl: string): string {
 }
 
 /**
- * ------------------
- * AI実行中フラグの参照
- * ------------------
+ * 📌 AI実行中フラグの参照
  * サーバーやメンバーを問わないプロセス全体の状態を返す。実行中の質問が
  * どのサーバーのものかは区別しない。
  */
@@ -99,9 +87,7 @@ export function isAiBusy(): boolean {
 }
 
 /**
- * ------------------
- * AIへの質問送信
- * ------------------
+ * 📨 AIへの質問送信
  * 空の質問と不正な接続先URLは実行中フラグを立てる前に例外にする。送信は120秒で
  * 打ち切り、成功・失敗にかかわらず finally でフラグを戻して次の質問を受け付ける。
  */
@@ -130,9 +116,7 @@ export async function chatWithAi(
 }
 
 /**
- * ------------------
- * 星燈 /ai コマンドの応答
- * ------------------
+ * 🤖 星燈 /ai コマンドの応答
  * ai 以外のコマンド名では何もせず false を返す。回答は本人のみに見える形で返し、
  * 2000コードポイントで切り詰め、メンションは一切解釈させない。競合時とその他の失敗では案内文を分ける。
  */

@@ -7,9 +7,7 @@ import {logger} from '../../platform/logger.js';
 import {truncateWithEllipsis} from '../../platform/text.js';
 
 /**
- * ------------------
- * ログEmbedの指定内容
- * ------------------
+ * 📝 ログEmbedの指定内容
  * title と color は必須で、description と fields は省略できる。
  * 文字数上限の切り詰めは buildLogEmbed 側が引き受けるため、
  * 呼び出し側は上限を気にせず渡してよい。
@@ -22,9 +20,7 @@ export interface LogEmbedSpec {
 }
 
 /**
- * ------------------
- * ログEmbedの色定数
- * ------------------
+ * 🧩 ログEmbedの色定数
  * 参加・成功は green、削除・拒否・失敗は red、退出・編集は orange、
  * その他は blue を使う 24bit RGB 値。Object.freeze で固定し、実行中に書き換えない。
  */
@@ -42,9 +38,7 @@ function codePointLength(text: string): number {
 }
 
 /**
- * ------------------
- * ログEmbedの組み立てと上限調整
- * ------------------
+ * 📝 ログEmbedの組み立てと上限調整
  * Discord の上限（タイトル256字、説明4096字、フィールド25件・名前256字・値1024字、
  * 合計6000字）に収まるよう切り詰め、超過分はまず description、
  * 次に末尾フィールドの値から削る。color が 0〜0xffffff の整数でなければ blue に落とし、
@@ -97,9 +91,7 @@ export function buildLogEmbed(spec: LogEmbedSpec): EmbedBuilder {
 }
 
 /**
- * ------------------
- * 指定チャンネルへのログEmbed送信
- * ------------------
+ * 📨 指定チャンネルへのログEmbed送信
  * channelId が空なら何もしない。送信失敗（チャンネル削除・権限不足など）
  * は log_send_failed として警告に残し、例外は呼び出し側へ投げない。
  */
@@ -117,9 +109,7 @@ export async function sendEmbedToChannel(
 }
 
 /**
- * ------------------
- * 設定キーに基づくログEmbed送信
- * ------------------
+ * ⚙️ 設定キーに基づくログEmbed送信
  * サーバー設定 log.<key> のチャンネルIDを引いて送り、未設定・文字列以外・
  * 空白のみなら送らない。送信自体の失敗処理は sendEmbedToChannel に委ねる。
  */
