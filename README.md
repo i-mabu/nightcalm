@@ -1,6 +1,6 @@
 # nightcalm
 
-nightcalm は、Discord Bot 5体で構成される非公開 Bot スイートです。
+nightcalm は、Discord Bot 5体で構成される招待制 Bot スイートです。
 TypeScript / Node.js 22 以上で動作し、5体が単一の SQLite データベースを
 共有します。コードベースは1つ（モジュラーモノリス）で、Bot ごとに
 1プロセスで起動します。
@@ -11,7 +11,7 @@ TypeScript / Node.js 22 以上で動作し、5体が単一の SQLite データ�
 [docs/migration-from-nightcalm.md](docs/migration-from-nightcalm.md)、経緯は
 [docs/history.md](docs/history.md) を参照してください。
 
-> **nightcalm は非公開 Bot です。** 許可リスト
+> **nightcalm は招待制 Bot です。** 許可リスト
 > （`NIGHTCALM_ALLOWED_GUILD_IDS` と、`/owner allow-add` で DB に追加した
 > 分）に入ったギルドでのみ動作します。それ以外のギルドからは全 Bot が
 > 退出し、インタラクションも拒否します。許可ギルドでは全機能が有効で、
