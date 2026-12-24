@@ -8,7 +8,7 @@ TypeScript / Node.js 22 以上で動作し、5体が単一の SQLite データ�
 前身は nightcalm で、機能・コマンド・利用者向け文面・データベース互換性を
 保ちながら内部アーキテクチャを再設計したものです。設計判断は
 [DESIGN.md](DESIGN.md)、nightcalm からの移行手順は
-[docs/migration-from-nightcalm.md](docs/migration-from-nightcalm.md)、経緯は
+[docs/migration-from-p1228.md](docs/migration-from-p1228.md)、経緯は
 [docs/history.md](docs/history.md) を参照してください。
 
 > **nightcalm は招待制 Bot です。** 許可リスト
@@ -120,7 +120,8 @@ node --env-file=.env dist/src/index.js general    # 星燈のみ
 - `NIGHTCALM_ALLOWED_GUILD_IDS` の旧名
   `NIGHTCALM_TRUSTED_GUILD_IDS` も読めます。
 - `VOICEVOX_BASE_URL`、`LLAMA_BASE_URL`、`YANAGI_API_BASE_URL`、
-  `YANAGI_INTEGRATION_SECRET` は接頭辞なしの名前です。
+  `YANAGI_INTEGRATION_SECRET`、`YANAGI_HEARTBEAT_SECRET` は
+  接頭辞なしの名前です。
 
 設定値は起動時に検証されます。URL は http / https のみで、ユーザー情報
 （`user:password@`）やフラグメントを含められません。Discord の ID は
@@ -266,10 +267,18 @@ Bot ごとに1プロセスで運用する想定のテンプレートユニット
 [deploy/nightcalm@.service](deploy/nightcalm@.service) を用意しています。
 
 - 配置先: `/opt/nightcalm`（ビルド済み `dist/` を含む）
+- 実行ユーザー: 専用システムユーザー `nightcalm`（root では動かしません）。
+  事前に作成してください
+  （例: `useradd --system --home-dir /var/lib/nightcalm --shell /usr/sbin/nologin nightcalm`）。
+  既存 DB が root 所有の場合は、停止中に
+  `chown -R nightcalm:nightcalm /var/lib/nightcalm` で所有者を移してください
 - 環境ファイル: `/etc/nightcalm/common.env`（共通設定）と
-  `/etc/nightcalm/<bot>.env`（その Bot のトークン）
-- 書き込み可能パス: `/var/lib/nightcalm`（`ReadWritePaths`）。
-  DB や音声キャッシュはここを指すよう環境変数で指定してください
+  `/etc/nightcalm/<bot>.env`（その Bot のトークン）。
+  `nightcalm` ユーザーが読める権限にしてください
+- 書き込み可能パス: `/var/lib/nightcalm`（`StateDirectory`）。
+  作業ディレクトリもここなので、既定の相対パス
+  （`data/nightcalm.sqlite3`、`data/audio-cache`）はそのまま使えます。
+  環境変数で別の場所を指す場合は、その場所も書き込み可能にしてください
 - 停止猶予: `TimeoutStopSec=30`（SIGTERM での正常終了を待つ）
 
 ```sh
@@ -281,7 +290,7 @@ systemctl enable --now nightcalm@read_aloud_b
 ```
 
 既存データベースからの移行は
-[docs/migration-from-nightcalm.md](docs/migration-from-nightcalm.md) を
+[docs/migration-from-p1228.md](docs/migration-from-p1228.md) を
 参照してください。
 
 ## 開発
@@ -331,18 +340,19 @@ src/
 | ----------------------------------------- | ------------------------------------------------------------------------------------ |
 | `npm run build`                           | TypeScript を `dist/` へコンパイル                                                   |
 | `npm run typecheck`                       | 型チェックのみ（出力なし）                                                           |
-| `npm test`                                | ビルドしてテストを実行（37ファイル・350件）                                          |
+| `npm test`                                | ビルドしてテストを実行（38ファイル・369件）                                          |
 | `npm run check:boundaries`                | レイヤー間の import 境界を検査（`scripts/check-boundaries.mjs`）                     |
 | `npm run check:public`                    | 公開可否スキャン（個人インフラ情報・秘密情報の混入検査、`scripts/check-public.mjs`） |
 | `npm run lint` / `npm run fix`            | gts（公式ESLint＋Prettier設定）で検査 / 自動修正                                     |
 | `npm run check:style`                     | gtsで代替できない項目の機械検査（`scripts/check-style.mjs`）                         |
-| `npm run check`                           | 型チェック＋lint＋境界検査＋公開可否スキャン＋スタイル検証＋テスト                   |
+| `npm run check`                           | 型チェック＋lint＋境界検査＋公開可否スキャン（履歴含む）＋スタイル検証＋整形検査＋テスト                   |
 | `npm run format` / `npm run format:check` | Prettier で整形 / 整形検査                                                           |
 
-CI（`.github/workflows/ci.yml`）では上記に加え、公開可否スキャンの
-履歴モードと `npm audit --audit-level=high` を実行します。
+CI（`.github/workflows/ci.yml`）では `npm run check` に加え、
+`npm audit --audit-level=high` を実行します。Release ワークフローも
+タグ時点で `npm run check` を通してから Release を作成します。
 
-コミットは英語の Conventional Commits 形式＋ SSH 署名が必須です。
+コミットは英語の Conventional Commits 形式＋ GPG 署名が必須です。
 詳細は [docs/COMMIT_RULES.md](docs/COMMIT_RULES.md) と
 [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。
 

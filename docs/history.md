@@ -8,7 +8,7 @@ IP アドレス、チャンネル ID 等）は含めない。
 本書は「いつ・何が・なぜ変わったか」の記録であり、現在の仕様や
 手順の正ではない。設計判断は [../DESIGN.md](../DESIGN.md)、
 設定と使い方は [../README.md](../README.md)、移行手順は
-[migration-from-nightcalm.md](migration-from-nightcalm.md)、本番移行の
+[migration-from-p1228.md](migration-from-p1228.md)、本番移行の
 一般手順は [production-migration-plan.md](production-migration-plan.md)
 を参照。テスト件数などの数値は、その時点のスナップショットとして
 日付とともに記す（現行の件数は `npm test` の結果が正）。

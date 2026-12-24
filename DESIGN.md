@@ -9,7 +9,7 @@ nightcalm は、Discord Bot スイート nightcalm（星燈 / 影縫 / 月結 / 
 
 使い方と設定は [README.md](README.md)、経緯の概要は
 [docs/history.md](docs/history.md)、移行手順は
-[docs/migration-from-nightcalm.md](docs/migration-from-nightcalm.md)、
+[docs/migration-from-p1228.md](docs/migration-from-p1228.md)、
 2026-12-13 の全コード書き直しの記録は [REWRITE.md](REWRITE.md) を参照。
 
 ## 1. nightcalm の監査結果
@@ -150,13 +150,14 @@ README が現行構成に追随しておらず、旧来の名称（`seitou-share
 
 ### 2.5 設定: 環境変数の改名と旧名フォールバック
 
-- 採用: 正の名前を `NIGHTCALM_*` とし、改名した全変数について旧名
-  `P1228_*` をフォールバックとして読む。両方あれば `NIGHTCALM_*` が勝つ。
-  許可ギルド一覧だけは旧名が `NIGHTCALM_TRUSTED_GUILD_IDS` で、
-  `P1228_` 版は無い。改名していない外部サービス系
+- 採用: 正の名前を `NIGHTCALM_*` とする。当初は改名した全変数について
+  旧名 `P1228_*` をフォールバックとして読んだが、移行完了後に廃止し、
+  現在は読まない（旧名のままではトークン未設定として起動しない）。
+  許可ギルド一覧だけは旧名 `NIGHTCALM_TRUSTED_GUILD_IDS` を今も読む。
+  改名していない外部サービス系
   （`VOICEVOX_BASE_URL`、`LLAMA_BASE_URL`、`YANAGI_API_BASE_URL`、
-  `YANAGI_INTEGRATION_SECRET`）はそのまま。premium 系の環境変数は
-  4.3 で廃止し、現在は読まれない。
+  `YANAGI_INTEGRATION_SECRET`、`YANAGI_HEARTBEAT_SECRET`）はそのまま。
+  premium 系の環境変数は 4.3 で廃止し、現在は読まれない。
 - 代替案: 破壊的な一括改名。移行時に環境ファイルの書き換えが必須になり、
   切り戻し時に旧コードが新環境ファイルを読めなくなる。フォールバック
   方式なら、環境ファイルを無変更のまま切り替え・切り戻しができる。
@@ -180,7 +181,7 @@ README が現行構成に追随しておらず、旧来の名称（`seitou-share
   として残る。
 - 注意: 移行時に許可リストを設定し忘れると、Bot はそのギルドから
   退出する（4.3）。移行手順の最重要項目として
-  [docs/migration-from-nightcalm.md](docs/migration-from-nightcalm.md) に
+  [docs/migration-from-p1228.md](docs/migration-from-p1228.md) に
   明記した。
 
 ### 2.7 正常終了の導入

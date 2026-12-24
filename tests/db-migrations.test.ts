@@ -206,3 +206,152 @@ test('001 / 002 のみ適用済みの旧 DB は 003〜008 で引き上げられ�
     rmSync(dir, {recursive: true, force: true});
   }
 });
+
+// 📌 将来版・旧形式データベースの互換性
+// 知らない migration が記録済みの DB は書き込まずに拒否し、
+// 列だけ先にある旧 DB は既存行を変えずに記録を補う。
+
+test('将来版 DB（未知の migration 記録あり）は変更せずに拒否される', () => {
+  const {dir, path} = tempDbPath();
+  try {
+    const first = openDatabase({path, hooks: {clock: () => T1}});
+    first.close();
+
+    const raw = new Database(path);
+    raw
+      .prepare(
+        'INSERT INTO schema_migrations(version, applied_at) VALUES(10, ?)',
+      )
+      .run('2026-12-01T00:00:00.000000000Z');
+    raw.close();
+
+    assert.throws(
+      () => openDatabase({path, hooks: {clock: () => T2}}),
+      /より新しい版（migration 10）/,
+    );
+
+    const check = new Database(path, {readonly: true});
+    const versions = check
+      .prepare('SELECT version FROM schema_migrations ORDER BY version')
+      .all()
+      .map(row => (row as {version: number}).version);
+    assert.deepEqual(versions, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    check.close();
+  } finally {
+    rmSync(dir, {recursive: true, force: true});
+  }
+});
+
+test('形式の壊れた schema_migrations は不足列を名指しして拒否される', () => {
+  const {dir, path} = tempDbPath();
+  try {
+    const raw = new Database(path);
+    raw.exec('CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY)');
+    raw.close();
+
+    assert.throws(
+      () => openDatabase({path, hooks: {clock: () => T1}}),
+      /不足列: applied_at/,
+    );
+  } finally {
+    rmSync(dir, {recursive: true, force: true});
+  }
+});
+
+test('不正な version 値が記録された DB は拒否される', () => {
+  const {dir, path} = tempDbPath();
+  try {
+    const raw = new Database(path);
+    raw.exec(
+      'CREATE TABLE schema_migrations (version TEXT PRIMARY KEY, applied_at TEXT NOT NULL)',
+    );
+    raw
+      .prepare(
+        'INSERT INTO schema_migrations(version, applied_at) VALUES(?, ?)',
+      )
+      .run('not-a-version', '2026-12-01T00:00:00.000000000Z');
+    raw.close();
+
+    assert.throws(
+      () => openDatabase({path, hooks: {clock: () => T1}}),
+      /不正な version/,
+    );
+  } finally {
+    rmSync(dir, {recursive: true, force: true});
+  }
+});
+
+test('列だけ先にある旧 DB は pending 行を変えずに記録が補われる', () => {
+  const {dir, path} = tempDbPath();
+  try {
+    const raw = new Database(path);
+    raw.pragma('journal_mode = WAL');
+    for (const migration of MIGRATIONS) {
+      if (migration.version <= 2) raw.exec(migration.sql);
+    }
+    raw.exec(
+      "ALTER TABLE user_inventory ADD COLUMN role_status TEXT NOT NULL DEFAULT 'pending' CHECK (role_status IN ('pending', 'fulfilled'))",
+    );
+    raw.exec(
+      "ALTER TABLE user_inventory ADD COLUMN role_id TEXT NOT NULL DEFAULT ''",
+    );
+    raw
+      .prepare(
+        'INSERT INTO schema_migrations(version, applied_at) VALUES(1, ?), (2, ?)',
+      )
+      .run('2026-11-24T00:00:00.000000000Z', '2026-11-24T00:00:00.000000000Z');
+    raw
+      .prepare(
+        "INSERT INTO user_inventory(guild_id, user_id, item_id, purchased_at, role_status, role_id) VALUES('g1', 'u1', 'waiting-item', '2026-11-25T00:00:00.000000000Z', 'pending', '')",
+      )
+      .run();
+    raw.close();
+
+    const store = openDatabase({path, hooks: {clock: () => T1}});
+    assert.deepEqual(
+      store.appliedMigrations().map(row => row.version),
+      [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    );
+    const inventory = store.getInventoryItem('g1', 'u1', 'waiting-item');
+    assert.equal(inventory?.role_status, 'pending');
+    store.close();
+  } finally {
+    rmSync(dir, {recursive: true, force: true});
+  }
+});
+
+test('片方の列だけある旧 DB は不足列が補われて移行される', () => {
+  const {dir, path} = tempDbPath();
+  try {
+    const raw = new Database(path);
+    raw.pragma('journal_mode = WAL');
+    for (const migration of MIGRATIONS) {
+      if (migration.version <= 2) raw.exec(migration.sql);
+    }
+    raw.exec(
+      "ALTER TABLE user_inventory ADD COLUMN role_id TEXT NOT NULL DEFAULT ''",
+    );
+    raw
+      .prepare(
+        'INSERT INTO schema_migrations(version, applied_at) VALUES(1, ?), (2, ?)',
+      )
+      .run('2026-11-24T00:00:00.000000000Z', '2026-11-24T00:00:00.000000000Z');
+    raw
+      .prepare(
+        "INSERT INTO user_inventory(guild_id, user_id, item_id, purchased_at) VALUES('g1', 'u1', 'legacy-item', '2026-11-25T00:00:00.000000000Z')",
+      )
+      .run();
+    raw.close();
+
+    const store = openDatabase({path, hooks: {clock: () => T1}});
+    assert.deepEqual(
+      store.appliedMigrations().map(row => row.version),
+      [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    );
+    const inventory = store.getInventoryItem('g1', 'u1', 'legacy-item');
+    assert.equal(inventory?.role_status, 'fulfilled');
+    store.close();
+  } finally {
+    rmSync(dir, {recursive: true, force: true});
+  }
+});

@@ -6,7 +6,7 @@ nightcalm の新版を本番へ反映するための一般手順である。
 切り戻し判断）は共通とする。
 
 - 旧版固有の互換性・環境変数対応・挙動差分は
-  [migration-from-nightcalm.md](migration-from-nightcalm.md) が正。本書では
+  [migration-from-p1228.md](migration-from-p1228.md) が正。本書では
   繰り返さない。
 - コード規約は [../CONTRIBUTING.md](../CONTRIBUTING.md) が正
   （Google TypeScript Style Guide 準拠チェックを含む検証は

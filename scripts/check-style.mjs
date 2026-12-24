@@ -127,7 +127,6 @@ const RULES = [
     'require は禁止です（ES モジュールを使ってください）',
     true,
   ],
-  [/@ts-(ignore|expect-error|nocheck)\b/, '@ts-ignore 系は禁止です', true],
   [/\bdebugger\b/, 'debugger 文は禁止です', true],
   [/\beval\s*\(/, 'eval は禁止です', true],
   [
@@ -212,6 +211,11 @@ for (const dir of ['src', 'tests']) {
 
     lines.forEach((line, index) => {
       const at = `${rel}:${index + 1}`;
+      // 📌 @ts-ignore 系の禁止（コメント内に書く指示のため、生の行で検査する）
+      // 文字列・コメントを除去した行で見ると指示そのものが消えて検査が効かない。
+      if (/@ts-(ignore|expect-error|nocheck)\b/.test(rawLines[index] ?? '')) {
+        problems.push(`${at}: @ts-ignore 系は禁止です`);
+      }
       for (const [pattern, message, appliesToTests] of RULES) {
         if (isTest && !appliesToTests) continue;
         if (pattern.test(line)) problems.push(`${at}: ${message}`);

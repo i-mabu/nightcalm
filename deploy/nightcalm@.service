@@ -5,7 +5,18 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-WorkingDirectory=/opt/nightcalm
+# 🔐 専用ユーザーでの実行
+# root では動かさない。事前にシステムユーザー nightcalm を作ること
+# （例: useradd --system --home-dir /var/lib/nightcalm --shell /usr/sbin/nologin nightcalm）。
+# 5体で同じ DB を共有するため、インスタンスごとに別ユーザーにはしない。
+User=nightcalm
+Group=nightcalm
+# 📁 状態ディレクトリと作業ディレクトリ
+# StateDirectory が /var/lib/nightcalm を作り所有者を nightcalm にそろえる。
+# 作業ディレクトリをそこに置くことで、既定の相対パス
+# （data/nightcalm.sqlite3、data/audio-cache）が書き込み可能な場所に収まる。
+StateDirectory=nightcalm
+WorkingDirectory=/var/lib/nightcalm
 EnvironmentFile=/etc/nightcalm/common.env
 EnvironmentFile=/etc/nightcalm/%i.env
 ExecStart=/usr/bin/node /opt/nightcalm/dist/src/index.js %i
@@ -17,9 +28,14 @@ RestartSec=5
 TimeoutStopSec=30
 NoNewPrivileges=true
 PrivateTmp=true
+PrivateDevices=true
 ProtectSystem=strict
-ReadWritePaths=/var/lib/nightcalm
 ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
 
 [Install]
 WantedBy=multi-user.target

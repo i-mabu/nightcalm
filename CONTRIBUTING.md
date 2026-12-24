@@ -13,13 +13,11 @@ test suite; tests never connect to Discord.
 
 ```sh
 npm ci
-npm run check        # typecheck + boundaries + public scan + style checks + tests
-npm run format:check
+npm run check        # typecheck + lint + boundaries + public scan (incl. history) + style + format + tests
 ```
 
 `npm run check` must pass before you open a pull request. CI additionally
-runs the public-readiness scan in `--history` mode, the format check,
-and `npm audit --audit-level=high`.
+runs `npm audit --audit-level=high`.
 
 ## Code style
 
@@ -126,7 +124,7 @@ request.
 ## Commits and pull requests
 
 - Commit messages follow [docs/COMMIT_RULES.md](docs/COMMIT_RULES.md):
-  English Conventional Commits, one topic per commit, SSH-signed.
+  English Conventional Commits, one topic per commit, GPG-signed.
 - Add or update tests for behavior changes; keep `npm run check`
   and `npm run format:check` green.
 - Describe user-visible changes (command definitions, env vars,

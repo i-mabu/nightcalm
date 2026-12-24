@@ -89,7 +89,7 @@ before any release that adds documentation or fixtures:
       [COMMIT_RULES.md](COMMIT_RULES.md)). History rewriting to
       remove a leaked secret is a last resort; rotate the secret
       first.
-- [ ] Confirm every commit is SSH-signed
+- [ ] Confirm every commit is GPG-signed
       (`git log --format='%h %G?'` reports `G`).
 
 ## 4. GitHub-side settings (verify, do not assume)

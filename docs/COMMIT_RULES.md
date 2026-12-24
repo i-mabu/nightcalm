@@ -88,10 +88,10 @@ Start the subject with one of the following types:
 
 ## Signing
 
-- Every commit must be SSH-signed. This codifies the existing
+- Every commit must be GPG-signed. This codifies the existing
   practice; unsigned commits are not accepted.
-- Configure git once per machine (`gpg.format` set to `ssh`, a signing
-  key configured, and commit signing enabled), and verify before
+- Configure git once per machine (`gpg.format` set to `openpgp`, a
+  signing key configured, and commit signing enabled), and verify before
   pushing that the new commits carry a signature — for example with
   `git log --show-signature` or by checking that
   `git log --format='%h %G?'` reports `G` for each new commit.

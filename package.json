@@ -10,18 +10,19 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node scripts/clean-dist.mjs && tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "node --env-file=.env dist/src/index.js",
     "test": "npm run build && node --test dist/tests/*.test.js",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "check:public": "node scripts/check-public.mjs",
-    "check": "npm run typecheck && npm run lint && npm run check:boundaries && npm run check:public && npm run check:style && npm test",
+    "check": "npm run typecheck && npm run lint && npm run check:boundaries && npm run check:public && npm run check:public:history && npm run check:style && npm run format:check && npm test",
     "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\"",
     "format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\"",
     "check:style": "node scripts/check-style.mjs",
     "lint": "gts lint",
-    "fix": "gts fix"
+    "fix": "gts fix",
+    "check:public:history": "node scripts/check-public.mjs --history"
   },
   "dependencies": {
     "@discordjs/voice": "^0.19.2",
