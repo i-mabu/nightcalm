@@ -45,9 +45,9 @@ test('bot display names and token env names are wired', () => {
 
 test('tokens are read per bot and trimmed; blank counts as unset', () => {
   const config = loadConfig({
-    P1228_GENERAL_TOKEN: '  token-general  ',
-    P1228_READ_ALOUD_A_TOKEN: 'token-a',
-    P1228_READ_ALOUD_B_TOKEN: '   ',
+    NIGHTCALM_GENERAL_TOKEN: '  token-general  ',
+    NIGHTCALM_READ_ALOUD_A_TOKEN: 'token-a',
+    NIGHTCALM_READ_ALOUD_B_TOKEN: '   ',
   });
   assert.equal(config.bots.general.token, 'token-general');
   assert.equal(config.bots.read_aloud_a.token, 'token-a');
@@ -65,18 +65,18 @@ test('base URLs have trailing slashes stripped', () => {
 
 test('numeric settings parse valid values and reject invalid ones', () => {
   const config = loadConfig({
-    P1228_AUDIO_CACHE_MAX_MB: '1024',
-    P1228_AUDIO_CACHE_TTL_HOURS: '48',
+    NIGHTCALM_AUDIO_CACHE_MAX_MB: '1024',
+    NIGHTCALM_AUDIO_CACHE_TTL_HOURS: '48',
   });
   assert.equal(config.audioCacheMaxMb, 1024);
   assert.equal(config.audioCacheTtlHours, 48);
   assert.throws(
-    () => loadConfig({P1228_AUDIO_CACHE_MAX_MB: '0'}),
-    /P1228_AUDIO_CACHE_MAX_MB/,
+    () => loadConfig({NIGHTCALM_AUDIO_CACHE_MAX_MB: '0'}),
+    /NIGHTCALM_AUDIO_CACHE_MAX_MB/,
   );
   assert.throws(
-    () => loadConfig({P1228_AUDIO_CACHE_TTL_HOURS: 'abc'}),
-    /P1228_AUDIO_CACHE_TTL_HOURS/,
+    () => loadConfig({NIGHTCALM_AUDIO_CACHE_TTL_HOURS: 'abc'}),
+    /NIGHTCALM_AUDIO_CACHE_TTL_HOURS/,
   );
 });
 
@@ -104,7 +104,7 @@ test('watching phrases match the presence spec (DESIGN 3.2)', () => {
 });
 
 test('missingTokenBots returns only the bots without a token', () => {
-  const config = loadConfig({P1228_GENERAL_TOKEN: 'token-general'});
+  const config = loadConfig({NIGHTCALM_GENERAL_TOKEN: 'token-general'});
   const missing = missingTokenBots(config, BOT_IDS);
   assert.deepEqual(
     missing.map(bot => bot.id),
@@ -125,9 +125,9 @@ test('site integration settings are read from env', () => {
   const config = loadConfig({
     YANAGI_API_BASE_URL: 'https://example.com/',
     YANAGI_INTEGRATION_SECRET: 'secret',
-    P1228_TSUYU_NOTIFY_CHANNEL_ID: '100000000000000021',
-    P1228_TSUYU_POLL_SECONDS: '30',
-    P1228_TSUYU_TOKEN: 'token',
+    NIGHTCALM_TSUYU_NOTIFY_CHANNEL_ID: '100000000000000021',
+    NIGHTCALM_TSUYU_POLL_SECONDS: '30',
+    NIGHTCALM_TSUYU_TOKEN: 'token',
   });
   assert.equal(config.siteApiBaseUrl, 'https://example.com');
   assert.equal(config.siteApiSecret, 'secret');
@@ -136,27 +136,15 @@ test('site integration settings are read from env', () => {
   assert.equal(config.bots.tsuyu.token, 'token');
 });
 
-test('legacy P1228_* env names still work; NIGHTCALM_* wins', () => {
-  const legacy = loadConfig({
+test('legacy P1228_* env names are ignored', () => {
+  const config = loadConfig({
     P1228_GENERAL_TOKEN: 'legacy-token',
     P1228_DB_PATH: '/var/lib/p1228/database/p1228.sqlite3',
     P1228_AUDIO_CACHE_MAX_MB: '256',
   });
-  assert.equal(legacy.bots.general.token, 'legacy-token');
-  assert.equal(legacy.dbPath, '/var/lib/p1228/database/p1228.sqlite3');
-  assert.equal(legacy.audioCacheMaxMb, 256);
-  const both = loadConfig({
-    NIGHTCALM_GENERAL_TOKEN: 'new-token',
-    P1228_GENERAL_TOKEN: 'legacy-token',
-    NIGHTCALM_DB_PATH: 'data/new.sqlite3',
-    P1228_DB_PATH: 'data/old.sqlite3',
-  });
-  assert.equal(both.bots.general.token, 'new-token');
-  assert.equal(both.dbPath, 'data/new.sqlite3');
-  assert.equal(
-    loadConfig({}).bots.general.legacyTokenEnvName,
-    'P1228_GENERAL_TOKEN',
-  );
+  assert.equal(config.bots.general.token, null);
+  assert.equal(config.dbPath, 'data/nightcalm.sqlite3');
+  assert.equal(config.audioCacheMaxMb, 512);
 });
 
 test('invalid URL / snowflake / numeric range values are rejected', () => {
@@ -194,10 +182,10 @@ test('invalid URL / snowflake / numeric range values are rejected', () => {
   );
 });
 
-test('log level: default info, NIGHTCALM_LOG_LEVEL wins over legacy, invalid rejected', () => {
+test('log level: default info, legacy name ignored, invalid rejected', () => {
   assert.equal(loadConfig({}).logLevel, 'info');
   assert.equal(loadConfig({NIGHTCALM_LOG_LEVEL: 'DEBUG'}).logLevel, 'debug');
-  assert.equal(loadConfig({P1228_LOG_LEVEL: 'warn'}).logLevel, 'warn');
+  assert.equal(loadConfig({P1228_LOG_LEVEL: 'warn'}).logLevel, 'info');
   assert.equal(
     loadConfig({NIGHTCALM_LOG_LEVEL: 'error', P1228_LOG_LEVEL: 'debug'})
       .logLevel,

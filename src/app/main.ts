@@ -91,7 +91,6 @@ export async function main(
       bot_id: bot.id,
       display_name: bot.displayName,
       env_var: bot.tokenEnvName,
-      legacy_env_var: bot.legacyTokenEnvName,
     });
   }
   const runnable = targets.filter(id => config.bots[id].token !== null);

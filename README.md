@@ -114,16 +114,13 @@ node --env-file=.env dist/src/index.js general    # 星燈のみ
 雛形は [.env.example](.env.example) です。各変数の用途・必須/任意・
 既定値はそちらにもコメントで書かれています。
 
-正の名前は `NIGHTCALM_*` です。`NIGHTCALM_` で始まる変数は、接頭辞を
-`P1228_` に置き換えた旧名でも読めます（両方設定されている場合は
-`NIGHTCALM_*` が優先）。例外は次の2点です。
+正の名前は `NIGHTCALM_*` です。旧名 `P1228_*` は読みません。
+例外は次の2点です。
 
-- `NIGHTCALM_ALLOWED_GUILD_IDS` の旧名は
-  `NIGHTCALM_TRUSTED_GUILD_IDS` です（`P1228_` 版はありません）。
+- `NIGHTCALM_ALLOWED_GUILD_IDS` の旧名
+  `NIGHTCALM_TRUSTED_GUILD_IDS` も読めます。
 - `VOICEVOX_BASE_URL`、`LLAMA_BASE_URL`、`YANAGI_API_BASE_URL`、
-  `YANAGI_INTEGRATION_SECRET` は改名していないため旧名はありません。
-
-新規セットアップでは正の名前を使ってください。
+  `YANAGI_INTEGRATION_SECRET` は接頭辞なしの名前です。
 
 設定値は起動時に検証されます。URL は http / https のみで、ユーザー情報
 （`user:password@`）やフラグメントを含められません。Discord の ID は

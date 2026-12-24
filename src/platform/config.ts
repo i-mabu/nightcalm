@@ -33,7 +33,7 @@ export const BOT_IDS: readonly BotId[] = Object.freeze([
  * ⚙️ Bot 1体分の設定
  * 表示名・プレゼンス文言・トークンと、そのトークンを読んだ環境変数名の組。
  * token が null の Bot は未設定であり、起動可否の判定は missingTokenBots に委ねる。
- * tokenEnvName と legacyTokenEnvName は不足時の案内用で、値そのものは含まない。
+ * tokenEnvName は不足時の案内用で、値そのものは含まない。
  */
 export interface BotConfig {
   id: BotId;
@@ -45,8 +45,6 @@ export interface BotConfig {
   token: string | null;
 
   tokenEnvName: string;
-
-  legacyTokenEnvName: string;
 }
 
 /**
@@ -115,7 +113,7 @@ function lookup(
 }
 
 function prefixed(env: NodeJS.ProcessEnv, suffix: string): EnvValue | null {
-  return lookup(env, [`NIGHTCALM_${suffix}`, `P1228_${suffix}`]);
+  return lookup(env, [`NIGHTCALM_${suffix}`]);
 }
 
 function pathWithDefault(
@@ -309,7 +307,7 @@ const BOT_DEFINITIONS: ReadonlyArray<{
 
 /**
  * ⚙️ 環境変数からの設定構築
- * NIGHTCALM_ 接頭辞を優先し、無ければ旧 P1228_ 接頭辞へフォールバックして Config を組み立てる。
+ * NIGHTCALM_ 接頭辞の環境変数から Config を組み立てる。
  * URL・数値・Discord ID・言語コード・ログレベルの形式が不正なら、変数名を示して例外を投げ起動を止める。
  * 秘匿値を含む URL はエラーメッセージへ値を出さず、未設定の任意項目は null になる。
  */
@@ -322,7 +320,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       watching: def.watching,
       token: prefixed(env, def.tokenSuffix)?.value ?? null,
       tokenEnvName: `NIGHTCALM_${def.tokenSuffix}`,
-      legacyTokenEnvName: `P1228_${def.tokenSuffix}`,
     };
   }
   const siteApiBase = lookup(env, ['YANAGI_API_BASE_URL']);
