@@ -1,0 +1,47 @@
+# 📦 節目タグからReleaseを作成する
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: CHANGELOGの該当節でReleaseを作成する
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, sys
+          tag = os.environ["TAG"]
+          lines = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8").splitlines()
+          section, capturing = [], False
+          for line in lines:
+              if line.startswith("## "):
+                  if capturing:
+                      break
+                  capturing = tag in line
+                  continue
+              if capturing:
+                  section.append(line)
+          body = "\n".join(section).strip()
+          if not body:
+              sys.exit(f"CHANGELOG.md に {tag} の節がありません")
+          pathlib.Path("release-notes.md").write_text(body + "\n", encoding="utf-8")
+          PY
+          title="$(basename "$GITHUB_REPOSITORY") $TAG"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$title" --notes-file release-notes.md
+          else
+            gh release create "$TAG" --title "$title" --notes-file release-notes.md --verify-tag
+          fi
