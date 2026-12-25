@@ -91,7 +91,7 @@ request.
 - **File names**: kebab-case (`commands-backstage.ts`,
   `guild-guard.ts`), not the guide's naming for files.
 - **Externally dictated names**: environment variable names
-  (`NIGHTCALM_*`; old `P1228_*` names are not read, except the `NIGHTCALM_TRUSTED_GUILD_IDS` alias), database table
+  (`NIGHTCALM_*`; old prefixed names are not read, except the `NIGHTCALM_TRUSTED_GUILD_IDS` alias), database table
   and column names (including legacy names kept for compatibility,
   such as `trusted_guilds`), Discord command/option names, and names
   coming from external APIs keep their existing form even when they

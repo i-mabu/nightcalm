@@ -85,9 +85,8 @@ TypeScript コードは
   コメントのトークンは保持します。
 - **ファイル名**: kebab-case（`commands-backstage.ts`、
   `guild-guard.ts`）。ガイドのファイル命名ではありません。
-- **外部から決まる名前**: 環境変数名（`NIGHTCALM_*`。旧 `P1228_*`
-  名は読みません。ただし `NIGHTCALM_TRUSTED_GUILD_IDS` の別名だけ
-  例外）、DB のテーブル名・カラム名（互換性のため保持する旧名
+- **外部から決まる名前**: 環境変数名（`NIGHTCALM_*`。旧接頭辞の名前は読みません。ただし
+  `NIGHTCALM_TRUSTED_GUILD_IDS` の別名だけ例外）、DB のテーブル名・カラム名（互換性のため保持する旧名
   `trusted_guilds` 等を含む）、Discord のコマンド・オプション名、
   外部 API 由来の名前は、ガイドの命名規則と違っても既存の形を
   保持します。

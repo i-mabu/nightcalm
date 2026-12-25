@@ -16,6 +16,7 @@ const MAX_SCAN_BYTES = 8 * 1024 * 1024;
 // 📌 旧名称の記載を許すファイル（移行・互換の説明と、それを検証するテストだけ）
 const LEGACY_NAME_ALLOWED = new Set([
   'README.md',
+  'README.ja.md',
   'DESIGN.md',
   'docs/history.md',
   // 💡 旧名称そのものを書くと自己検出するため、文字列を割って組み立てる
