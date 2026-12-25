@@ -100,7 +100,7 @@ function addTargetOption(
     option
       .setName('target')
       .setDescription(
-        '辞書の対象（サーバー用の変更は近侍・月主の役職、またはサーバー管理権限が必要です）',
+        '辞書の対象（省略時は自分用。サーバー用の変更は近侍・月主の役職、またはサーバー管理権限が必要です）',
       )
       .addChoices(
         {name: '自分用', value: 'user'},

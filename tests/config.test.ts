@@ -206,3 +206,23 @@ test('webhook URL validation errors do not echo the value', () => {
       !error.message.includes('not-a-url-with-secret'),
   );
 });
+
+test('secret-bearing URLs require https outside localhost', () => {
+  assert.throws(
+    () =>
+      loadConfig({
+        NIGHTCALM_OPS_WEBHOOK_URL: 'http://example.com/webhook',
+      }),
+    /NIGHTCALM_OPS_WEBHOOK_URL/,
+  );
+  assert.throws(
+    () => loadConfig({YANAGI_API_BASE_URL: 'http://example.com'}),
+    /YANAGI_API_BASE_URL/,
+  );
+  const local = loadConfig({
+    NIGHTCALM_OPS_WEBHOOK_URL: 'http://127.0.0.1:9000/webhook',
+    YANAGI_API_BASE_URL: 'https://example.com',
+  });
+  assert.equal(local.opsWebhookUrl, 'http://127.0.0.1:9000/webhook');
+  assert.equal(local.siteApiBaseUrl, 'https://example.com');
+});

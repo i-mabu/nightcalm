@@ -22,7 +22,9 @@ type Sub = SlashCommandSubcommandBuilder;
 
 const rolePanel = new SlashCommandBuilder()
   .setName('role-panel')
-  .setDescription('ロール付与パネルを投稿します')
+  .setDescription(
+    'ロール付与パネルを投稿します（近侍・月主の役職、またはサーバー管理権限が必要です）',
+  )
   .addSubcommand((sub: Sub) =>
     sub
       .setName('remove')
@@ -98,7 +100,9 @@ const shop = new SlashCommandBuilder()
   .addSubcommand((sub: Sub) =>
     sub
       .setName('add')
-      .setDescription('ロール商品を登録します')
+      .setDescription(
+        'ロール商品を登録します（近侍・月主の役職、またはサーバー管理権限が必要です）',
+      )
       .addStringOption(option =>
         option
           .setName('item_id')
@@ -146,7 +150,9 @@ const ticket = new SlashCommandBuilder()
   .addSubcommand((sub: Sub) =>
     sub
       .setName('panel')
-      .setDescription('チケット受付パネルを投稿します')
+      .setDescription(
+        'チケット受付パネルを投稿します（近侍・月主の役職、またはサーバー管理権限が必要です）',
+      )
       .addChannelOption(option =>
         option
           .setName('channel')
@@ -170,12 +176,16 @@ const ticket = new SlashCommandBuilder()
       .addChannelOption(option =>
         option
           .setName('record_channel')
-          .setDescription('チケットを閉じたときの記録先フォーラム（任意）')
+          .setDescription(
+            'チケットを閉じたときの記録先フォーラム（省略時は記録しません）',
+          )
           .addChannelTypes(ChannelType.GuildForum),
       ),
   )
   .addSubcommand((sub: Sub) =>
-    sub.setName('close').setDescription('このチケットを記録して閉じます'),
+    sub
+      .setName('close')
+      .setDescription('このチケット（月隠れ相談を含む）を閉じます'),
   );
 
 const tsukigakure = new SlashCommandBuilder()
@@ -184,7 +194,9 @@ const tsukigakure = new SlashCommandBuilder()
   .addSubcommand((sub: Sub) =>
     sub
       .setName('panel')
-      .setDescription('月隠れ相談の受付パネルを投稿します')
+      .setDescription(
+        '月隠れ相談の受付パネルを投稿します（近侍・月主の役職、またはサーバー管理権限が必要です）',
+      )
       .addChannelOption(option =>
         option
           .setName('channel')
@@ -211,7 +223,9 @@ const tsukigakure = new SlashCommandBuilder()
   .addSubcommand((sub: Sub) =>
     sub
       .setName('room')
-      .setDescription('相談者と担当だけが見える限定チャンネルを作成します')
+      .setDescription(
+        '相談者と担当だけが見える限定チャンネルを作成します（夜司以上の役職、またはサーバー管理権限が必要です）',
+      )
       .addUserOption(option =>
         option.setName('member').setDescription('相談者').setRequired(true),
       ),
@@ -219,7 +233,9 @@ const tsukigakure = new SlashCommandBuilder()
   .addSubcommand((sub: Sub) =>
     sub
       .setName('vc')
-      .setDescription('特定の相手が接続できない専用VCを作成します')
+      .setDescription(
+        '特定の相手が接続できない専用VCを作成します（夜司以上の役職、またはサーバー管理権限が必要です）',
+      )
       .addUserOption(option =>
         option.setName('member').setDescription('相談者').setRequired(true),
       )
@@ -417,7 +433,7 @@ const staffRoles = new SlashCommandBuilder()
     sub
       .setName('set')
       .setDescription(
-        '指定した役職のロールを登録・更新します（近侍・月主のみ）',
+        '指定した役職のロールを登録・更新します（近侍・月主の役職、またはサーバー管理権限が必要です）',
       );
     for (const [name, label] of [
       ['tsukishu', '月主'],
@@ -434,12 +450,18 @@ const staffRoles = new SlashCommandBuilder()
     return sub;
   })
   .addSubcommand((sub: Sub) =>
-    sub.setName('show').setDescription('登録済みの役職ロールを表示します'),
+    sub
+      .setName('show')
+      .setDescription(
+        '登録済みの役職ロールを表示します（夜衛以上の役職、またはサーバー管理権限が必要です）',
+      ),
   )
   .addSubcommand((sub: Sub) =>
     sub
       .setName('clear')
-      .setDescription('役職ロールの登録を削除します（近侍・月主のみ）'),
+      .setDescription(
+        '役職ロールの登録を削除します（近侍・月主の役職、またはサーバー管理権限が必要です）',
+      ),
   );
 
 type CommandBuilder = {toJSON(): RESTPostAPIApplicationCommandsJSONBody};

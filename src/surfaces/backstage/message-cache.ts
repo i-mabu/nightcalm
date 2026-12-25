@@ -1,3 +1,4 @@
+import {redactSecretsInText} from '../../platform/logger.js';
 import {truncateToCodePoints} from '../shared/shared.js';
 import {LOG_COLORS} from './log.js';
 import type {LogEmbedSpec} from './log.js';
@@ -312,12 +313,15 @@ export function flattenAttachments(
 
 /**
  * 📝 ログ掲載用本文の抜粋
- * 空白だけなら「（本文なし）」とし、
+ * 空白だけなら「（本文なし）」とし、秘匿情報らしい文字列は伏せ字にしてから
  * LOG_EXCERPT_MAX を超える本文は切り詰めて末尾に省略記号を付ける。
  */
 export function excerptContent(content: string): string {
   if (content.trim() === '') return '（本文なし）';
-  const excerpt = truncateToCodePoints(content, LOG_EXCERPT_MAX);
+  const excerpt = truncateToCodePoints(
+    redactSecretsInText(content),
+    LOG_EXCERPT_MAX,
+  );
   return Array.from(excerpt).length < Array.from(content).length
     ? `${excerpt}…`
     : excerpt;
@@ -351,7 +355,10 @@ export function buildMessageDeleteLogEmbed(
         name: '添付',
         value:
           entry.attachmentsText.trim() !== ''
-            ? truncateToCodePoints(entry.attachmentsText, 1000)
+            ? truncateToCodePoints(
+                redactSecretsInText(entry.attachmentsText),
+                1000,
+              )
             : `${entry.attachmentCount}件`,
       });
     }

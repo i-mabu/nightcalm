@@ -338,7 +338,7 @@ async function closeTicketChannelLocked(
   if (!record)
     return 'チケットを閉じられませんでした。このチャンネルはチケットではありません。チケットのチャンネルで実行してください。';
   if (record.user_id !== closedBy && !closedByIsAdmin) {
-    return 'チケットを閉じられませんでした。閉じられるのは、開いた本人と運営だけです。本人または運営に依頼してください。';
+    return 'チケットを閉じられませんでした。閉じられるのは、開いた本人と夜衛以上の役職（またはサーバー管理権限）の保持者だけです。本人または夜衛以上のメンバーに依頼してください。';
   }
 
   if (record.kind === 'general') {
@@ -614,7 +614,9 @@ export async function handleTicketButton(
       );
       await interaction.reply({
         content: result.channelId
-          ? `チケットはこちらです: <#${result.channelId}>`
+          ? kind === 'tsukigakure'
+            ? `月隠れ相談はこちらです：<#${result.channelId}>`
+            : `チケットはこちらです：<#${result.channelId}>`
           : (result.error ??
             'チケットを作成できませんでした。時間をおいてもう一度お試しいただくか、運営に連絡してください。'),
         flags: MessageFlags.Ephemeral,
@@ -656,7 +658,7 @@ export async function handleTicketButton(
     if (record.user_id !== interaction.user.id && !isAdmin) {
       await interaction.reply({
         content:
-          'チケットを閉じられませんでした。閉じられるのは、開いた本人と運営だけです。本人または運営に依頼してください。',
+          'チケットを閉じられませんでした。閉じられるのは、開いた本人と夜衛以上の役職（またはサーバー管理権限）の保持者だけです。本人または夜衛以上のメンバーに依頼してください。',
         flags: MessageFlags.Ephemeral,
       });
       return true;

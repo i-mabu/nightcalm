@@ -401,6 +401,19 @@ test('contact intake: 文面に受付番号とメンションが入り、長い�
   for (const message of messages) assert.ok(message.length <= 2000);
 });
 
+test('contact intake: 長いヘッダー項目は切り詰められ2000字を超えない', () => {
+  const messages = formatContactTicketMessages(
+    contact({
+      displayName: 'あ'.repeat(500),
+      category: 'い'.repeat(500),
+      subject: 'う'.repeat(500),
+      body: '本文',
+    }),
+  );
+  assert.ok(messages[0]!.length <= 2000);
+  assert.match(messages[0]!, /…/);
+});
+
 test('contacts API: 取得と書き戻し（409は成功扱い）', async () => {
   const seen: string[] = [];
   const fetchFn = (async (url: string, init?: RequestInit) => {

@@ -1,4 +1,4 @@
-import {ChannelType, Events} from 'discord.js';
+import {ChannelType, Events, MessageFlags} from 'discord.js';
 import type {Guild, GuildMember, Interaction} from 'discord.js';
 import {logCommandExecution, logger} from '../../platform/logger.js';
 import type {GuildDeps} from '../shared/deps.js';
@@ -35,6 +35,34 @@ import {
   handleMessageUpdate,
 } from './message-events.js';
 
+/**
+ * ⚠️ ボタン・モーダル失敗時の汎用案内
+ * 例外の詳細はログ側に残し、利用者には本人だけに見える汎用文面を返す。
+ * 既に応答済みなら followUp、未応答なら reply を使い、返信自体の失敗は記録だけする。
+ */
+async function replyGenericInteractionError(
+  interaction: Interaction,
+): Promise<void> {
+  const content =
+    '処理を完了できませんでした。時間をおいて、もう一度お試しください。';
+  try {
+    if (!interaction.isRepliable()) return;
+    if (interaction.deferred || interaction.replied) {
+      await interaction.followUp({
+        content,
+        flags: MessageFlags.Ephemeral,
+      });
+    } else {
+      await interaction.reply({content, flags: MessageFlags.Ephemeral});
+    }
+  } catch (replyError) {
+    logger.warn('interaction_error_reply_failed', {
+      interaction_id: interaction.id,
+      error: replyError,
+    });
+  }
+}
+
 async function handleInteraction(
   deps: GuildDeps,
   interaction: Interaction,
@@ -47,7 +75,10 @@ async function handleInteraction(
   if (interaction.isButton()) {
     if (dispatch === dispatchBackstageCommand) return;
     if (!allowed(deps, interaction.guildId)) {
-      await interaction.reply({content: PRIVATE_BOT_MESSAGE, flags: 64});
+      await interaction.reply({
+        content: PRIVATE_BOT_MESSAGE,
+        flags: MessageFlags.Ephemeral,
+      });
       return;
     }
     const startedAt = performance.now();
@@ -88,14 +119,17 @@ async function handleInteraction(
         durationMs: performance.now() - startedAt,
         error,
       });
-      throw error;
+      await replyGenericInteractionError(interaction);
     }
     return;
   }
   if (interaction.isModalSubmit()) {
     if (dispatch === dispatchBackstageCommand) return;
     if (!allowed(deps, interaction.guildId)) {
-      await interaction.reply({content: PRIVATE_BOT_MESSAGE, flags: 64});
+      await interaction.reply({
+        content: PRIVATE_BOT_MESSAGE,
+        flags: MessageFlags.Ephemeral,
+      });
       return;
     }
     const startedAt = performance.now();
@@ -122,7 +156,7 @@ async function handleInteraction(
         durationMs: performance.now() - startedAt,
         error,
       });
-      throw error;
+      await replyGenericInteractionError(interaction);
     }
     return;
   }
@@ -179,7 +213,7 @@ async function handleInteraction(
         await interaction.reply({
           content:
             '処理を完了できませんでした。時間をおいて、もう一度お試しください。',
-          flags: 64,
+          flags: MessageFlags.Ephemeral,
         });
       }
     } catch (replyError) {

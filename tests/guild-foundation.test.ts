@@ -59,7 +59,7 @@ test('expectedGameErrorMessage: 既知エラーを文面へ、未知は undefine
   );
   assert.equal(
     expectedGameErrorMessage(new Error('omikuji already drawn today')),
-    'おみくじを引けませんでした。本日はすでに引いています。日付が変わってから、もう一度お試しください。',
+    'おみくじを引けませんでした。本日はすでに引いています。次は日本時間の朝9時以降に引けます。',
   );
   assert.equal(
     expectedGameErrorMessage(new Error('shop item already owned')),

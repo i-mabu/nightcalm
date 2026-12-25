@@ -429,6 +429,18 @@ export async function handleInviteCommand(
  * 作り直しでは旧リンクを Discord と記録の両方から消してから新規発行する。
  * 失敗時は理由を本人だけに見える形で返す。
  */
+/**
+ * ⚠️ 招待リンク作成エラーの利用者文面化
+ * 自前の日本語エラー（「招待リンクを作成できませんでした。」で始まるもの）だけを
+ * そのまま返し、Discord API等の生の例外文は汎用文面へ落とす。
+ */
+function inviteErrorMessage(error: unknown): string {
+  const message = errorMessage(error);
+  return message.startsWith('招待リンクを作成できませんでした。')
+    ? message
+    : '招待リンクを作成できませんでした。時間をおいて、もう一度お試しください。';
+}
+
 export async function handleInviteButton(
   deps: GuildDeps,
   interaction: ButtonInteraction,
@@ -484,10 +496,7 @@ export async function handleInviteButton(
       error: errorMessage(error),
     });
     await interaction.followUp({
-      content:
-        error instanceof Error
-          ? error.message
-          : '招待リンクを作成できませんでした。時間をおいて、もう一度お試しください。',
+      content: inviteErrorMessage(error),
       flags: MessageFlags.Ephemeral,
     });
   }
@@ -558,11 +567,7 @@ export async function handleInvitePanelButton(
       user_id: interaction.user.id,
       error: errorMessage(error),
     });
-    await interaction.editReply(
-      error instanceof Error
-        ? error.message
-        : '招待リンクを作成できませんでした。時間をおいて、もう一度お試しください。',
-    );
+    await interaction.editReply(inviteErrorMessage(error));
   }
   return true;
 }

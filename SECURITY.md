@@ -33,9 +33,10 @@ hosting.
   configured allowlist cannot be blacklisted or removed via `/owner`.
 - **Guilds are operator-trusted**: inside an allowed guild, all
   features are enabled; there are no per-guild feature gates or
-  quotas. Admin commands require the Discord `ManageGuild` permission
-  (enforced both by `default_member_permissions` visibility and at
-  runtime); `/owner` additionally requires the configured owner user
+  quotas. Admin commands are gated at runtime by staff-role rank
+  (registered staff roles, or the Discord `ManageGuild` /
+  `Administrator` permission); command visibility is not restricted.
+  `/owner` additionally requires the configured owner user
   ID (`NIGHTCALM_OWNER_USER_ID`, unset means `/owner` is disabled).
   If you invite the bots into a guild you do not control, you are
   trusting that guild's admins with admin features.

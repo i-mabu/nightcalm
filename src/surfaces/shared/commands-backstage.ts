@@ -13,7 +13,9 @@ type Sub = SlashCommandSubcommandBuilder;
  */
 export const welcome = new SlashCommandBuilder()
   .setName('welcome')
-  .setDescription('参加時メッセージを設定します')
+  .setDescription(
+    '参加時メッセージを設定します（近侍・月主の役職、またはサーバー管理権限が必要です）',
+  )
   .addSubcommand((sub: Sub) =>
     sub
       .setName('set')
@@ -46,7 +48,9 @@ export const welcome = new SlashCommandBuilder()
  */
 export const goodbye = new SlashCommandBuilder()
   .setName('goodbye')
-  .setDescription('退出時メッセージを設定します')
+  .setDescription(
+    '退出時メッセージを設定します（近侍・月主の役職、またはサーバー管理権限が必要です）',
+  )
   .addSubcommand((sub: Sub) =>
     sub
       .setName('set')
@@ -99,7 +103,9 @@ export const autorole = new SlashCommandBuilder()
   .addSubcommand((sub: Sub) =>
     sub
       .setName('disable')
-      .setDescription('自動ロールの付与を無効化します')
+      .setDescription(
+        '自動ロールの付与を無効化します（近侍・月主の役職、またはサーバー管理権限が必要です）',
+      )
       .addStringOption(option =>
         option
           .setName('target')
@@ -112,7 +118,11 @@ export const autorole = new SlashCommandBuilder()
       ),
   )
   .addSubcommand((sub: Sub) =>
-    sub.setName('show').setDescription('現在の自動ロール設定を表示します'),
+    sub
+      .setName('show')
+      .setDescription(
+        '現在の自動ロール設定を表示します（夜衛以上の役職、またはサーバー管理権限が必要です）',
+      ),
   );
 
 /**
@@ -123,7 +133,9 @@ export const autorole = new SlashCommandBuilder()
  */
 export const blacklist = new SlashCommandBuilder()
   .setName('blacklist')
-  .setDescription('自動ロールを付与しないメンバーを管理します')
+  .setDescription(
+    '自動ロールを付与しないメンバーを管理します（夜衛以上の役職、またはサーバー管理権限が必要です）',
+  )
   .addSubcommand((sub: Sub) =>
     sub
       .setName('add')
@@ -175,7 +187,9 @@ const logEventChoices = [
  */
 export const logs = new SlashCommandBuilder()
   .setName('logs')
-  .setDescription('イベントログの送信先を設定します')
+  .setDescription(
+    'イベントログの送信先を設定します（近侍・月主の役職、またはサーバー管理権限が必要です）',
+  )
   .addSubcommand((sub: Sub) =>
     sub
       .setName('set')
@@ -229,7 +243,9 @@ export const logs = new SlashCommandBuilder()
  */
 export const sticky = new SlashCommandBuilder()
   .setName('sticky')
-  .setDescription('チャンネルの下部に固定メッセージを表示します')
+  .setDescription(
+    'チャンネルの下部に固定メッセージを表示します（夜衛以上の役職、またはサーバー管理権限が必要です）',
+  )
   .addSubcommand((sub: Sub) =>
     sub
       .setName('set')
@@ -270,7 +286,9 @@ export const sticky = new SlashCommandBuilder()
  */
 export const gameConfig = new SlashCommandBuilder()
   .setName('game-config')
-  .setDescription('ポイントの獲得と抽選のルールを設定します')
+  .setDescription(
+    'ポイントの獲得と抽選のルールを設定します（近侍・月主の役職、またはサーバー管理権限が必要です）',
+  )
   .addIntegerOption(option =>
     option
       .setName('points_per_message')
@@ -326,7 +344,9 @@ export const vcAuto = new SlashCommandBuilder()
   .addSubcommand((sub: Sub) =>
     sub
       .setName('set')
-      .setDescription('ロビーVCと一時VCの生成先カテゴリーを登録します')
+      .setDescription(
+        'ロビーVCと一時VCの生成先カテゴリーを登録します（近侍・月主の役職、またはサーバー管理権限が必要です）',
+      )
       .addChannelOption(option =>
         option
           .setName('lobby')
@@ -365,7 +385,9 @@ export const vcAuto = new SlashCommandBuilder()
   .addSubcommand((sub: Sub) =>
     sub
       .setName('remove')
-      .setDescription('ロビーVCの登録を解除します')
+      .setDescription(
+        'ロビーVCの登録を解除します（近侍・月主の役職、またはサーバー管理権限が必要です）',
+      )
       .addChannelOption(option =>
         option
           .setName('lobby')
@@ -377,7 +399,9 @@ export const vcAuto = new SlashCommandBuilder()
   .addSubcommand((sub: Sub) =>
     sub
       .setName('list')
-      .setDescription('登録済みのロビーVCと生成中の一時VCを表示します'),
+      .setDescription(
+        '登録済みのロビーVCと生成中の一時VCを表示します（夜衛以上の役職、またはサーバー管理権限が必要です）',
+      ),
   );
 
 /**
@@ -387,7 +411,9 @@ export const vcAuto = new SlashCommandBuilder()
  */
 export const gamePoints = new SlashCommandBuilder()
   .setName('game-points')
-  .setDescription('メンバーのゲームポイントを変更します')
+  .setDescription(
+    'メンバーのゲームポイントを変更します（宵守・月司以上の役職、またはサーバー管理権限が必要です）',
+  )
   .addUserOption(option =>
     option.setName('user').setDescription('対象メンバー').setRequired(true),
   )
@@ -414,7 +440,9 @@ export const gamePoints = new SlashCommandBuilder()
  */
 export const gameLogs = new SlashCommandBuilder()
   .setName('game-logs')
-  .setDescription('ゲームポイントの変更履歴を確認します')
+  .setDescription(
+    'ゲームポイントの変更履歴を確認します（夜衛以上の役職、またはサーバー管理権限が必要です）',
+  )
   .addUserOption(option =>
     option.setName('user').setDescription('調査対象のメンバー（省略時は全員）'),
   )
@@ -442,4 +470,6 @@ export const gameLogs = new SlashCommandBuilder()
  */
 export const gameStats = new SlashCommandBuilder()
   .setName('game-stats')
-  .setDescription('ミニゲームの統計を表示します');
+  .setDescription(
+    'ミニゲームの統計を表示します（夜衛以上の役職、またはサーバー管理権限が必要です）',
+  );

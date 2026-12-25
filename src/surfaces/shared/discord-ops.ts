@@ -72,7 +72,8 @@ function overwriteBits(value: string): bigint {
 /**
  * 📨 テキストチャンネルへのメッセージ送信
  * サーバー内のテキスト系チャンネルへ本文と任意のボタン行を送り、
- * suppressMentions 指定時はメンションを一切展開しない。DMやテキスト系でないチャンネル、
+ * suppressMentions 指定時はメンションを一切展開せず、mentionUserIds 指定時は
+ * そのメンバーへのメンションだけを許可する。DMやテキスト系でないチャンネル、
  * 取得できないチャンネルでは例外を投げる。
  */
 export async function sendChannelMessage(
@@ -82,13 +83,18 @@ export async function sendChannelMessage(
   options: {
     components?: ActionRowBuilder<ButtonBuilder>[];
     suppressMentions?: boolean;
+    mentionUserIds?: readonly string[];
   } = {},
 ): Promise<Message> {
   const channel = await fetchTextChannel(client, channelId);
   return channel.send({
     content,
     ...(options.components ? {components: options.components} : {}),
-    ...(options.suppressMentions ? {allowedMentions: {parse: []}} : {}),
+    ...(options.mentionUserIds
+      ? {allowedMentions: {parse: [], users: [...options.mentionUserIds]}}
+      : options.suppressMentions
+        ? {allowedMentions: {parse: []}}
+        : {}),
   });
 }
 

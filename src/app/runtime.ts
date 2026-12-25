@@ -57,7 +57,8 @@ async function runCleanup(
 
 /**
  * 🗄️ DB・Client・監視類の組み立て
- * DBを開き、Client・許可ガード・プレゼンス・ヘルス監視を組み立てて返すが、ログインはしない。許可サーバーが1件も無ければ警告を残し、途中で失敗したら生成済みの監視・ガード・Client・DBを片付けて元の例外を投げ直す。
+ * DBを開き、Client・許可ガード・プレゼンス・ヘルス監視を組み立てて返すが、ログインはしない。
+ * メンションの既定はメンバーへのメンションだけを許可し、@everyone・@here・ロール通知は展開しない。許可サーバーが1件も無ければ警告を残し、途中で失敗したら生成済みの監視・ガード・Client・DBを片付けて元の例外を投げ直す。
  */
 export function createBotRuntime(
   config: Config,
@@ -75,7 +76,13 @@ export function createBotRuntime(
   let health: HealthMonitor | null = null;
   let heartbeat: HeartbeatSender | null = null;
   try {
-    client = new Client(clientOptions);
+    client = new Client({
+      ...clientOptions,
+      allowedMentions: clientOptions.allowedMentions ?? {
+        parse: ['users'],
+        repliedUser: false,
+      },
+    });
 
     client.token = null;
     const bus = new EventBus();

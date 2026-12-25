@@ -93,6 +93,9 @@ export async function startGeneralBot(config: Config): Promise<BotHandle> {
                 for (const [index, content] of messages.entries()) {
                   await sendChannelMessage(client, channelId, content, {
                     suppressMentions: index > 0,
+                    ...(index === 0 && contact.discordId
+                      ? {mentionUserIds: [contact.discordId]}
+                      : {}),
                   });
                 }
               },

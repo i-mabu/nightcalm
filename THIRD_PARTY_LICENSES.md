@@ -11,11 +11,9 @@ the same change.
 
 | Package            | Version | License    | Used for                                   |
 | ------------------ | ------- | ---------- | ------------------------------------------ |
-| discord.js         | 14.28.1 | Apache-2.0 | Discord API / gateway client               |
+| discord.js         | 14.29.0 | Apache-2.0 | Discord API / gateway client               |
 | @discordjs/voice   | 0.19.2  | Apache-2.0 | Voice connections (read-aloud/transcribe)  |
-| @snazzah/davey     | 0.2.1   | MIT        | DAVE voice encryption protocol             |
 | better-sqlite3     | 12.11.1 | MIT        | Shared SQLite database                     |
-| libsodium-wrappers | 0.8.4   | ISC        | Voice encryption primitives                |
 | opusscript         | 0.0.8   | MIT        | Pure-JS Opus codec (exact-pinned)          |
 | prism-media        | 1.3.5   | Apache-2.0 | Audio stream plumbing / Opus encode-decode |
 
@@ -24,9 +22,10 @@ the same change.
 | Package               | Version | License    | Used for              |
 | --------------------- | ------- | ---------- | --------------------- |
 | typescript            | 5.9.3   | Apache-2.0 | Compiler / type check |
-| prettier              | 3.10.2  | MIT        | Formatting            |
+| prettier              | 3.10.3  | MIT        | Formatting            |
 | @types/better-sqlite3 | 9.6.0   | MIT        | Type definitions      |
 | @types/node           | 22.20.8 | MIT        | Type definitions      |
+| gts                   | 7.0.0   | Apache-2.0 | Lint / style check    |
 
 Transitive dependencies are listed in `package-lock.json`; their
 license texts ship inside `node_modules/<package>/` after `npm ci`.

@@ -26,7 +26,7 @@ migration from the previous version, and
 
 | Bot ID         | Display name | Role                                                                                              | Commands |
 | -------------- | ------------ | ------------------------------------------------------------------------------------------------- | -------- |
-| `general`      | 星燈         | General bot: points, games, shop, tickets, recruitments, AI replies, invite tracking, role panels, `/owner` | 19       |
+| `general`      | 星燈         | General bot: points, games, shop, tickets, recruitments, AI replies (currently on hold), invite tracking, role panels, `/owner` | 19       |
 | `backstage`    | 影縫         | Admin / backstage bot: join/leave notices, auto-roles, various logs, sticky messages, auto VC creation, etc. | 11       |
 | `tsuyu`        | 月結         | Site-integration notification bot: polls the site API and posts updates as embeds                  | None     |
 | `read_aloud_a` | 言ノ葉       | Read-aloud bot (A): text-to-speech via a VOICEVOX-compatible API and transcription via a whisper-compatible API | 8        |
@@ -210,7 +210,12 @@ Discord, if `YANAGI_API_BASE_URL` and `YANAGI_HEARTBEAT_SECRET` are set.
   (ManageGuild) / administrator check applies. ManageGuild /
   administrator holders can do everything even after registration. No
   command visibility restrictions are set (so role holders can see them).
-  `/owner` is for the owner only.
+  In between: point adjustments are 宵守・月司 and above, tsukigakure
+  room/VC creation is 夜司 and above, `/invite recent` is 夜衛 and above
+  while `/invite panel` is 近侍・月主. Read-aloud and transcription are
+  open to all members (server-wide settings/dictionary changes are
+  近侍・月主 only), and a ticket can be closed by its opener or 夜衛 and
+  above. `/owner` is for the owner only.
 - `/owner` has six subcommands: `status` / `allow-add` / `allow-remove`
   / `blacklist-add` / `blacklist-remove` / `guilds`. Destructive
   operations (`blacklist-add` / `allow-remove`) go through a confirmation

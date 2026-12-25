@@ -95,7 +95,9 @@ export async function handleAdminCommand(
     if (result === null) {
       await replyEphemeral(
         interaction,
-        'ログ送信先を設定できませんでした。対象IDが必要な種別では target_id の指定が必要です。種別と target_id を確認して、もう一度お試しください。',
+        sub === 'disable'
+          ? 'ログ送信先の設定を解除できませんでした。対象IDが必要な種別では対象IDの指定が必要です。種別と対象IDを確認して、もう一度お試しください。'
+          : 'ログ送信先を設定できませんでした。対象IDが必要な種別では対象IDの指定が必要です。種別と対象IDを確認して、もう一度お試しください。',
       );
       return true;
     }
@@ -254,7 +256,9 @@ function handleLogs(
   const eventType = interaction.options.getString('event', true);
   const targetId = (interaction.options.getString('target_id') ?? '').trim();
   if (targetId && !/^[0-9]{17,20}$/.test(targetId)) {
-    return 'ログ送信先を設定できませんでした。target_idはDiscordのID（17〜20桁の数字）で指定してください。';
+    return sub === 'disable'
+      ? 'ログ送信先の設定を解除できませんでした。対象IDはDiscordのID（17〜20桁の数字）で指定してください。'
+      : 'ログ送信先を設定できませんでした。対象IDはDiscordのID（17〜20桁の数字）で指定してください。';
   }
   const key = eventType.startsWith('thread')
     ? threadLogSettingKey(eventType, targetId)
@@ -271,9 +275,12 @@ function handleLogs(
   const channel = interaction.options.getChannel('channel', true);
   deps.settings.set(guildId, `log.${key}`, channel.id);
   if (eventType.startsWith('thread')) {
-    return 'ログ送信先を設定しました。スレッド作成ログでは、カテゴリー別設定が全体設定より優先されます。';
+    return `ログ送信先を <#${channel.id}> に設定しました。スレッド作成ログでは、カテゴリー別設定が全体設定より優先されます。`;
   }
-  return 'ログ送信先を設定しました。ボイスチャンネルのログでは、チャンネル別設定がカテゴリー別設定や全体設定より優先されます。';
+  if (eventType.startsWith('voice')) {
+    return `ログ送信先を <#${channel.id}> に設定しました。ボイスチャンネルのログでは、チャンネル別設定がカテゴリー別設定や全体設定より優先されます。`;
+  }
+  return `ログ送信先を <#${channel.id}> に設定しました。`;
 }
 
 async function handleSticky(

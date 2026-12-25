@@ -147,6 +147,7 @@ export async function notifyOps(args: {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({content: message, allowed_mentions: {parse: []}}),
+      redirect: 'error',
       signal: AbortSignal.timeout(10_000),
     });
 

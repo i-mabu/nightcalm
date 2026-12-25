@@ -103,7 +103,7 @@ export function expectedGameErrorMessage(error: unknown): string | undefined {
   if (detail.includes('insufficient points'))
     return '実行できませんでした。ポイントが足りません。残高を確認して、もう一度お試しください。';
   if (detail.includes('omikuji already drawn today'))
-    return 'おみくじを引けませんでした。本日はすでに引いています。日付が変わってから、もう一度お試しください。';
+    return 'おみくじを引けませんでした。本日はすでに引いています。次は日本時間の朝9時以降に引けます。';
   if (detail.includes('shop item already owned'))
     return '購入できませんでした。この商品はすでに購入済みです。別の商品をお選びください。';
   if (detail.includes('shop item not found'))

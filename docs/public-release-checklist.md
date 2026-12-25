@@ -36,9 +36,9 @@ this checklist only verifies that the checks pass.
       (except `.env.example`), `data/`, and SQLite files including
       `-wal` / `-shm`.
 - [ ] Safe defaults hold: an empty allowlist leaves all guilds,
-      secrets come only from the environment, admin commands require
-      the manage-guild permission, and `/owner` requires the
-      configured owner user ID.
+      secrets come only from the environment, admin commands are
+      gated by staff-role rank (or the manage-guild permission), and
+      `/owner` requires the configured owner user ID.
 
 ## 2. Automated checks (must all pass locally)
 
@@ -119,9 +119,9 @@ before any release that adds documentation or fixtures:
       variables, defaults, behavior changes) explicitly.
 - [ ] The tagged commit is the one that passed sections 1–3; do not
       tag first and verify afterwards.
-- [ ] There is deliberately no tag-triggered release workflow:
-      nightcalm ships as source, so a release is a tag plus notes
-      unless that decision is revisited.
+- [ ] The tag-triggered release workflow
+      (`.github/workflows/release.yml`) verifies the tag, version,
+      and changelog section match before creating the release.
 
 ## 6. Post-publish verification
 

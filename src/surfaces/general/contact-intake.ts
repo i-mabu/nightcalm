@@ -1,4 +1,5 @@
 import {logger} from '../../platform/logger.js';
+import {truncateWithEllipsis} from '../../platform/text.js';
 import type {SiteContactItem, SiteContactsPage} from '../notify/site-notify.js';
 import {chunkTranscript} from './tickets.js';
 
@@ -51,20 +52,22 @@ export interface ContactIntakeOutcome {
 /**
  * 📩 チケットへ投稿する問い合わせ文面の組み立て
  * 先頭に受付番号・呼び名・分類・件名・返信希望と本人メンションを置き、
- * 本文は1900文字ごとに分けて続ける。本文中のメンションは投稿側で
- * 抑制する前提で、ここでは文面だけを作る。
+ * 本文は1900文字ごとに分けて続ける。ヘッダー各項目は上限で切り詰め、
+ * メンションは投稿側で本人だけを許可する前提で、ここでは文面だけを作る。
  */
 export function formatContactTicketMessages(
   contact: SiteContactItem,
 ): string[] {
   const header = [
     `📩 サイトのお問い合わせを受け付けました（受付番号 ${contact.number}）`,
-    contact.discordId ? `<@${contact.discordId}> さん` : contact.displayName,
-    `呼び名：${contact.displayName}`,
-    `分類：${contact.category}`,
-    `件名：${contact.subject}`,
+    contact.discordId
+      ? `<@${contact.discordId}> さん`
+      : truncateWithEllipsis(contact.displayName, 100),
+    `呼び名：${truncateWithEllipsis(contact.displayName, 100)}`,
+    `分類：${truncateWithEllipsis(contact.category, 100)}`,
+    `件名：${truncateWithEllipsis(contact.subject, 200)}`,
     `返信希望：${contact.wantsReply ? '希望する' : '希望しない'}`,
-    `受付日時：${contact.createdAt}`,
+    `受付日時：${truncateWithEllipsis(contact.createdAt, 64)}`,
     '本文は次のメッセージに続きます。運営がこのチケットで対応します。',
   ].join('\n');
   const body = contact.body.trim();

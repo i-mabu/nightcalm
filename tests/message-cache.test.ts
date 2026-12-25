@@ -106,6 +106,14 @@ test('excerptContent: 空本文と長い本文の扱い', () => {
   assert.equal(Array.from(long).length, 501);
 });
 
+test('excerptContent: 秘匿情報らしい文字列は伏せ字になる', () => {
+  const excerpt = excerptContent(
+    'token=abcdefghijklmnopqrstuvwxyz0123456789 を消した',
+  );
+  assert.ok(!excerpt.includes('abcdefghijklmnopqrstuvwxyz0123456789'));
+  assert.match(excerpt, /REDACTED/);
+});
+
 test('flattenEmbeds: タイトル・本文・フィールド・フッターを平文化する', () => {
   const text = flattenEmbeds([
     {

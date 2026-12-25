@@ -153,7 +153,7 @@ function positiveInt(
 
 function normalizeUrl(
   found: EnvValue,
-  options: {allowQuery?: boolean} = {},
+  options: {allowQuery?: boolean; requireSecure?: boolean} = {},
 ): string {
   let url: URL;
   try {
@@ -166,6 +166,15 @@ function normalizeUrl(
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     throw new Error(
       `環境変数 ${found.name} を読み込めませんでした。http://またはhttps://で始まるURLで指定してください（値は表示しません）`,
+    );
+  }
+  const isLocalHost =
+    url.hostname === 'localhost' ||
+    url.hostname === '127.0.0.1' ||
+    url.hostname === '[::1]';
+  if (options.requireSecure && url.protocol !== 'https:' && !isLocalHost) {
+    throw new Error(
+      `環境変数 ${found.name} を読み込めませんでした。秘密情報を送るため、ローカル以外ではhttps://で始まるURLで指定してください（値は表示しません）`,
     );
   }
   if (url.username !== '' || url.password !== '') {
@@ -199,7 +208,7 @@ function urlWithDefault(
 function optionalUrl(
   env: NodeJS.ProcessEnv,
   suffix: string,
-  options: {allowQuery?: boolean} = {},
+  options: {allowQuery?: boolean; requireSecure?: boolean} = {},
 ): string | null {
   const found = prefixed(env, suffix);
   return found === null ? null : normalizeUrl(found, options);
@@ -309,6 +318,7 @@ const BOT_DEFINITIONS: ReadonlyArray<{
  * ⚙️ 環境変数からの設定構築
  * NIGHTCALM_ 接頭辞の環境変数から Config を組み立てる。
  * URL・数値・Discord ID・言語コード・ログレベルの形式が不正なら、変数名を示して例外を投げ起動を止める。
+ * 秘密情報を送るURL（Webhook・サイト連携）は、ローカル以外では https を必須とする。
  * 秘匿値を含む URL はエラーメッセージへ値を出さず、未設定の任意項目は null になる。
  */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -339,8 +349,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       'LLAMA_BASE_URL',
       'http://127.0.0.1:8080',
     ),
-    alertWebhookUrl: optionalUrl(env, 'ALERT_WEBHOOK_URL', {allowQuery: true}),
-    siteApiBaseUrl: siteApiBase === null ? null : normalizeUrl(siteApiBase),
+    alertWebhookUrl: optionalUrl(env, 'ALERT_WEBHOOK_URL', {
+      allowQuery: true,
+      requireSecure: true,
+    }),
+    siteApiBaseUrl:
+      siteApiBase === null
+        ? null
+        : normalizeUrl(siteApiBase, {requireSecure: true}),
     siteApiSecret: lookup(env, ['YANAGI_INTEGRATION_SECRET'])?.value ?? null,
     siteHeartbeatSecret:
       lookup(env, ['YANAGI_HEARTBEAT_SECRET'])?.value ?? null,
@@ -354,7 +370,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       'NIGHTCALM_ALLOWED_GUILD_IDS',
       'NIGHTCALM_TRUSTED_GUILD_IDS',
     ]),
-    opsWebhookUrl: optionalUrl(env, 'OPS_WEBHOOK_URL', {allowQuery: true}),
+    opsWebhookUrl: optionalUrl(env, 'OPS_WEBHOOK_URL', {
+      allowQuery: true,
+      requireSecure: true,
+    }),
     logLevel: logLevelFromEnv(env),
   };
 }

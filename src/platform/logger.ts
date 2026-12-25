@@ -55,7 +55,7 @@ export function getLogLevel(): LogLevel {
 }
 
 const SECRET_KEY_PATTERN =
-  /token|secret|authorization|password|passwd|api[_-]?key|access[_-]?key|signing[_-]?key|cookie|credential|private[_-]?key|webhook|message_body|(^|_)auth($|_)|(^|_)bearer($|_)|(^|_)session($|_(id|token|key)$)|(^|_)dsn($|_)|connection[_-]?string|(^|_)content($|_(text|body)$)/i;
+  /token|secret|authorization|password|passwd|api[_-]?key|access[_-]?key|signing[_-]?key|cookie|credential|private[_-]?key|webhook|(^|_)(message|text|prompt|transcript|url)($|_)|(^|_)content($|_(text|body)$)|(^|_)auth($|_)|(^|_)bearer($|_)|(^|_)session($|_(id|token|key)$)|(^|_)dsn($|_)|connection[_-]?string/i;
 
 const SECRET_VALUE_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
   [
@@ -105,7 +105,7 @@ function safeText(value: unknown): string {
 function serializeError(error: Error, depth: number): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   try {
-    out.name = safeText(error.name);
+    out.name = redactSecretsInText(safeText(error.name));
     out.message = redactSecretsInText(safeText(error.message));
     const stack = error.stack;
     if (typeof stack === 'string' && stack.length > 0) {
