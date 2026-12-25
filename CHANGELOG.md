@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- コマンド説明文の権限表示を役職配分に合わせて修正: `/invite recent` は夜衛以上、`/invite panel`・`/guild-config` の変更・`/dictionary` のサーバー用変更は近侍・月主（いずれも「管理者」／「サーバー管理」権限でも可）と明記
+- 読み上げと文字起こしの権限をメンバー全員に変更: `/transcribe start`・`stop` の夜衛以上制限を外し、読み上げ系（`/join`・`/leave`・`/say`・`/speakers`・自分用設定・辞書・`/transcribe status`）と合わせて全員可に統一。サーバー用設定・辞書の変更は近侍・月主のみのまま
+- 権限配分表（`requiredStaffRank`）へ読み上げ系コマンドを実挙動どおり追加: `join`・`leave`・`say`・`speakers`・自分用 `config` は全員可、辞書は自分用が全員可でサーバー用の登録・削除だけ近侍・月主。読み上げハンドラーも配分表経由の判定に統一
+- `/ai` は保留中であることをコマンド説明と失敗時の案内文に明記（廃止はしない）
+- チケットを閉じられる範囲（開いた本人と夜衛以上、月隠れ相談も同じ）をコード側に明記。挙動は現行維持
+
 - Documentation: added English and Japanese READMEs (README.md / README.ja.md) and bilingual CONTRIBUTING / SECURITY docs; fixed stale predecessor wording and test counts in the README.
 
 - `.env.example` と移行文書が、廃止済みの旧環境変数名でも読めると案内していたのを現行仕様（`NIGHTCALM_*` のみ、許可リスト旧名だけ例外）に修正

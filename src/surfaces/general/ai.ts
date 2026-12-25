@@ -119,6 +119,7 @@ export async function chatWithAi(
  * 🤖 星燈 /ai コマンドの応答
  * ai 以外のコマンド名では何もせず false を返す。回答は本人のみに見える形で返し、
  * 2000コードポイントで切り詰め、メンションは一切解釈させない。競合時とその他の失敗では案内文を分ける。
+ * AI機能は現在保留中のため、接続できない失敗では保留中である旨も伝える（廃止はしない）。
  */
 export async function handleAiCommand(
   deps: GuildDeps,
@@ -156,7 +157,7 @@ export async function handleAiCommand(
     });
     await interaction.editReply({
       content:
-        'AIの応答を取得できませんでした。通信またはAI側で問題が発生しました。時間をおいて、もう一度お試しください。',
+        'AIの応答を取得できませんでした。AI機能は現在保留中のため、利用できない状態です。',
     });
   }
   return true;

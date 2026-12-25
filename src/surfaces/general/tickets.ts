@@ -273,6 +273,12 @@ async function openTicketChannelLocked(
   return {channelId: created.id};
 }
 
+/**
+ * 🔐 チケットを閉じられる範囲
+ * 閉じられるのは開いた本人と、夜衛以上の役職（または「管理者」／「サーバー管理」権限）の保持者だけ。
+ * 月隠れ相談も同じ扱いとする。実行はチケットチャンネル内からだけ受け付け、そのチャンネルは
+ * 本人と担当ロールだけが見られるため、担当でない運営が他人のチケットを閉じる経路も実質無い。
+ */
 async function closeTicketChannel(
   deps: GuildDeps,
   guildId: string,

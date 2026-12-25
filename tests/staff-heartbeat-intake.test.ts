@@ -147,8 +147,9 @@ test('staff roles: コマンド配分表が決定どおり', () => {
   assert.equal(requiredStaffRank('game-stats', ''), 1);
   assert.equal(requiredStaffRank('blacklist', 'add'), 1);
   assert.equal(requiredStaffRank('blacklist', 'remove'), 1);
-  assert.equal(requiredStaffRank('transcribe', 'start'), 1);
-  assert.equal(requiredStaffRank('transcribe', 'stop'), 1);
+  // 文字起こしは開始・停止・状態ともメンバー全員
+  assert.equal(requiredStaffRank('transcribe', 'start'), null);
+  assert.equal(requiredStaffRank('transcribe', 'stop'), null);
   assert.equal(requiredStaffRank('transcribe', 'status'), null);
   // 夜司（rank2）
   assert.equal(requiredStaffRank('tsukigakure', 'room'), 2);
@@ -182,6 +183,23 @@ test('staff roles: コマンド配分表が決定どおり', () => {
   assert.equal(requiredStaffRank('ticket', 'close'), null);
   assert.equal(requiredStaffRank('shop', 'list'), null);
   assert.equal(requiredStaffRank('invite', 'stats'), null);
+  // 読み上げ系は実挙動どおり配分表にも載せる（共通化しても締め出さない）
+  for (const name of ['join', 'leave', 'say', 'speakers']) {
+    assert.equal(requiredStaffRank(name, ''), null, name);
+  }
+  for (const sub of ['show', 'set', 'reset']) {
+    assert.equal(requiredStaffRank('config', sub), null, `config ${sub}`);
+  }
+  assert.equal(requiredStaffRank('guild-config', 'show'), null);
+  assert.equal(requiredStaffRank('guild-config', 'reset'), 4);
+  // 辞書は自分用が全員可、サーバー用の登録・削除だけ近侍・月主
+  for (const sub of ['add', 'remove']) {
+    assert.equal(requiredStaffRank('dictionary', sub, 'user'), null);
+    assert.equal(requiredStaffRank('dictionary', sub, 'guild'), 4);
+    assert.equal(requiredStaffRank('dictionary', sub), 4);
+  }
+  assert.equal(requiredStaffRank('dictionary', 'list', 'user'), null);
+  assert.equal(requiredStaffRank('dictionary', 'list', 'guild'), null);
 });
 
 test('heartbeat: 未設定なら無効で送信しない', async () => {

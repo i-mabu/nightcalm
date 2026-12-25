@@ -8,6 +8,7 @@ import {errorMessage, hasServerAdminPermission} from '../shared/shared.js';
 import type {GuildSettings} from '../../platform/guild-settings.js';
 import {
   canUseStaffOperation,
+  requiredStaffRank,
   staffPermissionMessage,
 } from '../shared/staff-roles.js';
 
@@ -95,9 +96,13 @@ export async function handleSettingsCommand(
   const sub = command.options.getSubcommand();
   const scopeLabel = scope === 'guild' ? 'サーバー' : 'あなた';
 
-  if (scope === 'guild' && sub !== 'show' && !canUseStaff(deps, command, 4)) {
+  const requiredRank = requiredStaffRank(
+    scope === 'guild' ? 'guild-config' : 'config',
+    sub,
+  );
+  if (requiredRank !== null && !canUseStaff(deps, command, requiredRank)) {
     await command.reply({
-      content: `${staffPermissionMessage(4)}サーバーの読み上げ設定は変更できませんでした。`,
+      content: `${staffPermissionMessage(requiredRank)}サーバーの読み上げ設定は変更できませんでした。`,
       flags: MessageFlags.Ephemeral,
     });
     done(undefined, 'denied');
@@ -194,9 +199,10 @@ export async function handleDictionaryCommand(
   const scope: 'guild' | 'user' = target === 'guild' ? 'guild' : 'user';
   const scopeLabel = scope === 'guild' ? 'サーバー用' : '自分用';
 
-  if (scope === 'guild' && sub !== 'list' && !canUseStaff(deps, command, 4)) {
+  const requiredRank = requiredStaffRank('dictionary', sub, scope);
+  if (requiredRank !== null && !canUseStaff(deps, command, requiredRank)) {
     await command.reply({
-      content: `${staffPermissionMessage(4)}サーバー用辞書は変更できませんでした。`,
+      content: `${staffPermissionMessage(requiredRank)}サーバー用辞書は変更できませんでした。`,
       flags: MessageFlags.Ephemeral,
     });
     done(undefined, 'denied');
@@ -267,7 +273,7 @@ export async function handleDictionaryCommand(
 
 /**
  * 🤖 文字起こしコマンドの応答
- * status は誰でも見られ、開始と停止は夜衛以上の役職を要求する。投稿先の指定が無ければ
+ * status・開始・停止ともメンバー全員が使える。投稿先の指定が無ければ
  * 実行したチャンネルを使い、開始は接続待ちがあるため先に defer してから結果を書き換える。
  */
 export async function handleTranscribeCommand(
@@ -295,9 +301,10 @@ export async function handleTranscribeCommand(
     return;
   }
 
-  if (!canUseStaff(deps, command, 1)) {
+  const requiredRank = requiredStaffRank('transcribe', sub);
+  if (requiredRank !== null && !canUseStaff(deps, command, requiredRank)) {
     await command.reply({
-      content: `${staffPermissionMessage(1)}文字起こしの開始と停止はできませんでした。`,
+      content: `${staffPermissionMessage(requiredRank)}文字起こしの開始と停止はできませんでした。`,
       flags: MessageFlags.Ephemeral,
     });
     done(undefined, 'denied');

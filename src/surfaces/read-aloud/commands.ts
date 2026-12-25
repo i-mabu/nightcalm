@@ -90,7 +90,7 @@ const CONFIG_COMMAND = settingsCommand(
 );
 const GUILD_CONFIG_COMMAND = settingsCommand(
   'guild-config',
-  'サーバーの読み上げ設定を管理します（変更にはサーバー管理権限が必要です）',
+  'サーバーの読み上げ設定を管理します（変更は近侍・月主の役職、またはサーバー管理権限が必要です）',
 );
 
 function addTargetOption(
@@ -100,7 +100,7 @@ function addTargetOption(
     option
       .setName('target')
       .setDescription(
-        '辞書の対象（サーバー用の変更にはサーバー管理権限が必要です）',
+        '辞書の対象（サーバー用の変更は近侍・月主の役職、またはサーバー管理権限が必要です）',
       )
       .addChoices(
         {name: '自分用', value: 'user'},
@@ -165,7 +165,7 @@ const TRANSCRIBE_COMMAND = new SlashCommandBuilder()
   .addSubcommand(sub =>
     sub
       .setName('start')
-      .setDescription('文字起こしを開始します（サーバー管理権限が必要です）')
+      .setDescription('文字起こしを開始します（メンバー全員が使えます）')
       .addChannelOption(option =>
         option
           .setName('channel')
@@ -176,7 +176,7 @@ const TRANSCRIBE_COMMAND = new SlashCommandBuilder()
   .addSubcommand(sub =>
     sub
       .setName('stop')
-      .setDescription('文字起こしを停止します（サーバー管理権限が必要です）'),
+      .setDescription('文字起こしを停止します（メンバー全員が使えます）'),
   )
   .addSubcommand(sub =>
     sub.setName('status').setDescription('文字起こしの状態を表示します'),

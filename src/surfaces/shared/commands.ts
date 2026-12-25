@@ -258,7 +258,7 @@ const ranking = new SlashCommandBuilder()
 
 const ai = new SlashCommandBuilder()
   .setName('ai')
-  .setDescription('ローカルAIに質問します')
+  .setDescription('ローカルAIに質問します（現在は保留中です）')
   .addStringOption(option =>
     option
       .setName('prompt')
@@ -304,13 +304,15 @@ const invite = new SlashCommandBuilder()
   .addSubcommand((sub: Sub) =>
     sub
       .setName('recent')
-      .setDescription('最近の参加記録を表示します（サーバー管理権限が必要）'),
+      .setDescription(
+        '最近の参加記録を表示します（夜衛以上の役職、またはサーバー管理権限が必要です）',
+      ),
   )
   .addSubcommand((sub: Sub) =>
     sub
       .setName('panel')
       .setDescription(
-        '招待リンク発行パネルをチャンネルに設置します（サーバー管理権限が必要）',
+        '招待リンク発行パネルをチャンネルに設置します（近侍・月主の役職、またはサーバー管理権限が必要です）',
       )
       .addChannelOption(option =>
         option

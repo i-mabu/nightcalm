@@ -92,3 +92,31 @@ test('completion commands (config / guild-config / dictionary / speakers) are de
   assert.equal(startChannel?.['required'], false);
   assert.deepEqual(startChannel?.['channel_types'], [0]);
 });
+
+test('read-aloud descriptions state the staff ranks that can run them', () => {
+  const byName = new Map(commands.map(command => [command.name, command]));
+  assert.match(
+    byName.get('guild-config')?.description ?? '',
+    /近侍・月主の役職/,
+  );
+  const dictionary = byName.get('dictionary');
+  const add = (dictionary?.options ?? []).find(
+    option => option['name'] === 'add',
+  );
+  const target = (
+    (add?.['options'] ?? []) as Array<Record<string, unknown>>
+  ).find(option => option['name'] === 'target');
+  assert.match(String(target?.['description'] ?? ''), /近侍・月主の役職/);
+  const transcribe = byName.get('transcribe');
+  for (const name of ['start', 'stop']) {
+    const sub = (transcribe?.options ?? []).find(
+      option => option['name'] === name,
+    );
+    assert.match(String(sub?.['description'] ?? ''), /メンバー全員が使えます/);
+  }
+  const descriptions = JSON.stringify(commands);
+  assert.doesNotMatch(
+    descriptions,
+    /にはサーバー管理権限|（サーバー管理権限が必要）/,
+  );
+});

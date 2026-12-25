@@ -7,6 +7,7 @@ import {
 
 interface OptionShape {
   name: string;
+  description?: string;
   type: number;
   required?: boolean;
   max_length?: number;
@@ -259,4 +260,16 @@ test('ai: prompt は必須で最大500字', () => {
     .options!.find(option => option.name === 'prompt')!;
   assert.equal(prompt.required, true);
   assert.equal(prompt.max_length, 500);
+});
+
+test('invite recent/panel と ai: 説明文が役職配分と保留中を伝える', () => {
+  const invite = byName.get('invite')!;
+  const recent = subcommands(invite).find(sub => sub.name === 'recent')!;
+  const panel = subcommands(invite).find(sub => sub.name === 'panel')!;
+  assert.match(recent.description ?? '', /夜衛以上の役職/);
+  assert.match(panel.description ?? '', /近侍・月主の役職/);
+  for (const sub of [recent, panel]) {
+    assert.doesNotMatch(sub.description ?? '', /サーバー管理権限が必要）/);
+  }
+  assert.match(byName.get('ai')!.description, /保留中/);
 });

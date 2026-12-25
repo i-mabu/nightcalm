@@ -142,11 +142,16 @@ export function staffRankOf(
  * null とする。配分は2026-12-23決定どおりで、設定変更は全部
  * 近侍・月主（rank4）、ポイント付与は宵守・月司以上（rank3）、
  * 月隠れ専用作成は夜司以上（rank2）、日常対応は夜衛以上（rank1）。
+ * 読み上げ系も実挙動どおりここで配分し、join・leave・say・speakers・
+ * 文字起こし（transcribe）と自分用設定（config）は全員可、辞書は自分用が全員可でサーバー用の
+ * 登録・削除だけ rank4 とする。辞書の対象は targetName（'user' / 'guild'）
+ * で渡し、未指定の登録・削除は安全側で rank4 とする。
  * 未知の管理系コマンドは安全側で rank4 とする。
  */
 export function requiredStaffRank(
   commandName: string,
   subcommandName: string,
+  targetName?: string,
 ): number | null {
   switch (commandName) {
     case 'omikuji':
@@ -191,12 +196,18 @@ export function requiredStaffRank(
     case 'role-panel':
     case 'game-config':
       return 4;
+    case 'join':
+    case 'leave':
+    case 'say':
+    case 'speakers':
+    case 'config':
+    case 'transcribe':
+      return null;
     case 'guild-config':
       return subcommandName === 'show' ? null : 4;
     case 'dictionary':
-      return subcommandName === 'list' ? null : 4;
-    case 'transcribe':
-      return subcommandName === 'status' ? null : 1;
+      if (subcommandName === 'list') return null;
+      return targetName === 'user' ? null : 4;
     default:
       return 4;
   }
