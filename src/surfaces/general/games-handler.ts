@@ -31,6 +31,7 @@ import {
   type RpsChoice,
 } from '../../domains/economy/games.js';
 import {errorMessage, expectedGameErrorMessage} from '../shared/shared.js';
+import {EMBED_COLORS} from '../../platform/embed-style.js';
 import {replyEphemeral} from '../shared/reply.js';
 import {
   GameSessionStore,
@@ -133,8 +134,9 @@ export async function handleGameCommand(
         new EmbedBuilder()
           .setTitle(content.type)
           .setDescription(content.text)
-          .setColor(0x5865f2),
+          .setColor(EMBED_COLORS.primary),
       ],
+      allowedMentions: {parse: []},
     });
     return true;
   }
@@ -146,8 +148,9 @@ export async function handleGameCommand(
         new EmbedBuilder()
           .setTitle(content.type)
           .setDescription(content.text)
-          .setColor(0x5865f2),
+          .setColor(EMBED_COLORS.primary),
       ],
+      allowedMentions: {parse: []},
     });
     return true;
   }
@@ -174,8 +177,9 @@ export async function handleGameCommand(
             {name: '💀 敗北回数', value: `${profile.losses}回`, inline: true},
             {name: '📈 勝率', value: `${winRate}%`, inline: true},
           )
-          .setColor(0x5865f2),
+          .setColor(EMBED_COLORS.primary),
       ],
+      allowedMentions: {parse: []},
     });
     return true;
   }
@@ -198,8 +202,9 @@ export async function handleGameCommand(
       new EmbedBuilder()
         .setTitle('🏆 ゲームランキング')
         .setDescription(lines.join('\n'))
-        .setColor(0xffd700),
+        .setColor(EMBED_COLORS.warning),
     ],
+    allowedMentions: {parse: []},
   });
   return true;
 }
@@ -372,7 +377,7 @@ async function handleMenuButton(
         new EmbedBuilder()
           .setTitle('✊ じゃんけん')
           .setDescription('出す手を選んでください。')
-          .setColor(0x5865f2),
+          .setColor(EMBED_COLORS.primary),
       ],
       components: [row],
     });
@@ -493,7 +498,7 @@ async function startExtended(
         new EmbedBuilder()
           .setTitle('🎯 ルーレット')
           .setDescription('色を選んでください。選んだ色が出れば勝ちです。')
-          .setColor(0x5865f2),
+          .setColor(EMBED_COLORS.primary),
       ],
       components: [
         new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -525,14 +530,14 @@ async function startExtended(
         new EmbedBuilder()
           .setTitle('❓ クイズ')
           .setDescription(`❓ ${question.q}`)
-          .setColor(0x5865f2),
+          .setColor(EMBED_COLORS.primary),
       ],
       components: [
         new ActionRowBuilder<ButtonBuilder>().addComponents(
           question.a.map((answer, index) =>
             new ButtonBuilder()
               .setCustomId(`gameplus:${index}`)
-              .setLabel(answer.slice(0, 80))
+              .setLabel(Array.from(answer).slice(0, 80).join(''))
               .setStyle(ButtonStyle.Primary),
           ),
         ),
@@ -552,7 +557,7 @@ async function startExtended(
         new EmbedBuilder()
           .setTitle('🔢 数字当て')
           .setDescription('1から6までの数字を選んでください。残りは3回です。')
-          .setColor(0x5865f2),
+          .setColor(EMBED_COLORS.primary),
       ],
       components: [numberGuessRow()],
     });
@@ -731,7 +736,7 @@ async function handleExtendedButton(
         new EmbedBuilder()
           .setTitle('🔢 数字当て')
           .setDescription(`${hint}\n残りは **${3 - session.tries}回** です。`)
-          .setColor(0x5865f2),
+          .setColor(EMBED_COLORS.primary),
       ],
       components: [numberGuessRow()],
     });

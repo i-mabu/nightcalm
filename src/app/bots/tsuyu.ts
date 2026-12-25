@@ -1,6 +1,7 @@
 import {EmbedBuilder, Events, GatewayIntentBits} from 'discord.js';
 import type {Config} from '../../platform/config.js';
 import {logger} from '../../platform/logger.js';
+import {EMBED_COLORS} from '../../platform/embed-style.js';
 import {
   SiteNotifyPoller,
   fetchSiteNotifyPage,
@@ -57,8 +58,10 @@ export async function startTsuyuBot(config: Config): Promise<BotHandle> {
           }
           const message = formatSiteNotification(kind, item);
           const embed = new EmbedBuilder()
+            .setColor(EMBED_COLORS.primary)
             .setTitle(message.title)
-            .addFields(message.fields.map(f => ({...f, inline: true})));
+            .addFields(message.fields.map(f => ({...f, inline: true})))
+            .setTimestamp(new Date());
           await channel.send({embeds: [embed], allowedMentions: {parse: []}});
         },
       };

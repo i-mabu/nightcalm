@@ -4,6 +4,8 @@ import type {
   InviteLinkRecord,
 } from '../../platform/database/invites.js';
 import type {InviteStats, RankingEntry} from './invite.js';
+import {EMBED_COLORS} from '../../platform/embed-style.js';
+import {truncateWithEllipsis} from '../../platform/text.js';
 
 function unixSeconds(ms: number): number {
   return Number.isFinite(ms) ? Math.floor(ms / 1000) : 0;
@@ -26,7 +28,15 @@ function fitDescription(lines: readonly string[]): string {
     kept.push(line);
     length = next;
   }
+  if (kept.length === 0 && lines.length > 0) {
+    return truncateWithEllipsis(lines[0]!, 4000);
+  }
   return kept.join('\n');
+}
+
+function inviteLinkText(code: string): string {
+  const label = code.replaceAll(/[[\]\\]/g, '');
+  return `[${label || '招待リンク'}](${inviteUrl(code)})`;
 }
 
 /**
@@ -42,7 +52,7 @@ export function inviteCreatedEmbed(args: {
   at: number;
 }): EmbedBuilder {
   return new EmbedBuilder()
-    .setColor(0x5865f2)
+    .setColor(EMBED_COLORS.primary)
     .setTitle('🔗 招待リンクが作成されました')
     .addFields(
       {
@@ -54,7 +64,7 @@ export function inviteCreatedEmbed(args: {
       },
       {
         name: '招待リンク',
-        value: `[${args.code.replaceAll(']', '')}](${inviteUrl(args.code)})`,
+        value: inviteLinkText(args.code),
         inline: true,
       },
       {
@@ -78,7 +88,7 @@ export function joinEmbed(args: {
   at: number;
 }): EmbedBuilder {
   const embed = new EmbedBuilder()
-    .setColor(0x57f287)
+    .setColor(EMBED_COLORS.success)
     .setTitle('📥 メンバーが参加しました')
     .addFields(
       {name: 'メンバー', value: `<@${args.memberId}>`, inline: true},
@@ -90,7 +100,7 @@ export function joinEmbed(args: {
       {
         name: '招待リンク',
         value: args.code
-          ? `[${args.code.replaceAll(']', '')}](${inviteUrl(args.code)})`
+          ? inviteLinkText(args.code)
           : '不明（判定できませんでした）',
         inline: true,
       },
@@ -116,7 +126,7 @@ export function leaveEmbed(args: {
   at: number;
 }): EmbedBuilder {
   const embed = new EmbedBuilder()
-    .setColor(0xed4245)
+    .setColor(EMBED_COLORS.danger)
     .setTitle('📤 メンバーが退出しました')
     .addFields(
       {name: 'メンバー', value: `<@${args.memberId}>`, inline: true},
@@ -146,8 +156,9 @@ export function statsEmbed(args: {
   link: InviteLinkRecord | null;
 }): EmbedBuilder {
   const embed = new EmbedBuilder()
-    .setColor(0x5865f2)
+    .setColor(EMBED_COLORS.primary)
     .setTitle('📊 招待の実績')
+    .setTimestamp(new Date())
     .addFields(
       {name: 'メンバー', value: `<@${args.userId}>`, inline: true},
       {name: '累計', value: `${args.stats.total} 人`, inline: true},
@@ -157,7 +168,7 @@ export function statsEmbed(args: {
   if (args.link) {
     embed.addFields({
       name: '専用招待リンク',
-      value: `[${args.link.code.replaceAll(']', '')}](${inviteUrl(args.link.code)})`,
+      value: inviteLinkText(args.link.code),
     });
   }
   return embed;
@@ -169,8 +180,9 @@ export function statsEmbed(args: {
  */
 export function rankingEmbed(entries: readonly RankingEntry[]): EmbedBuilder {
   const embed = new EmbedBuilder()
-    .setColor(0xfee75c)
-    .setTitle('🏆 招待ランキング');
+    .setColor(EMBED_COLORS.warning)
+    .setTitle('🏆 招待ランキング')
+    .setTimestamp(new Date());
   if (entries.length === 0) {
     embed.setDescription('まだ招待の記録がありません。');
     return embed;
@@ -189,8 +201,9 @@ export function rankingEmbed(entries: readonly RankingEntry[]): EmbedBuilder {
  */
 export function recentEmbed(joins: readonly InviteJoinRecord[]): EmbedBuilder {
   const embed = new EmbedBuilder()
-    .setColor(0x5865f2)
-    .setTitle('🕘 最近の参加記録');
+    .setColor(EMBED_COLORS.primary)
+    .setTitle('🕘 最近の参加記録')
+    .setTimestamp(new Date());
   if (joins.length === 0) {
     embed.setDescription('まだ参加の記録がありません。');
     return embed;

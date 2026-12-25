@@ -17,6 +17,7 @@ import {
 import {replyEphemeral} from '../shared/reply.js';
 import {auditAdminAction} from '../shared/audit.js';
 import {truncateLines, truncateWithEllipsis} from '../../platform/text.js';
+import {EMBED_COLORS} from '../../platform/embed-style.js';
 
 /**
  * 🤖 影縫が引き受けるゲーム管理コマンド名
@@ -106,7 +107,13 @@ export async function handleGameAdminCommand(
               {name: '理由', value: truncateWithEllipsis(reason, 1024)},
               {name: '実行者', value: `<@${interaction.user.id}>`},
             )
-            .setColor(amount >= 0 ? 0x00ff00 : 0xff0000),
+            .setColor(
+              amount > 0
+                ? EMBED_COLORS.success
+                : amount < 0
+                  ? EMBED_COLORS.danger
+                  : EMBED_COLORS.muted,
+            ),
         ],
         flags: MessageFlags.Ephemeral,
         allowedMentions: {parse: []},
@@ -146,7 +153,7 @@ export async function handleGameAdminCommand(
         new EmbedBuilder()
           .setTitle('🔎 ゲーム履歴')
           .setDescription(truncateLines(lines, 4000))
-          .setColor(0x5865f2),
+          .setColor(EMBED_COLORS.primary),
       ],
       flags: MessageFlags.Ephemeral,
       allowedMentions: {parse: []},
@@ -164,7 +171,7 @@ export async function handleGameAdminCommand(
         `参加した人数: **${stats.total.users}人**\n` +
         `総ポイント変動: **${signed(stats.total.points)}**`,
     })
-    .setColor(0x5865f2);
+    .setColor(EMBED_COLORS.primary);
   if (stats.byGame.length > 0) {
     embed.addFields({
       name: '🎮 ゲーム別',

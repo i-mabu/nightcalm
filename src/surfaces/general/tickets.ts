@@ -2,6 +2,7 @@ import {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
+  EmbedBuilder,
   MessageFlags,
   type ButtonInteraction,
   type ChatInputCommandInteraction,
@@ -23,6 +24,7 @@ import {
   createGuildChannel,
   deleteGuildChannel,
   listChannelMessages,
+  sendChannelEmbed,
   sendChannelMessage,
   type OverwriteSpec,
 } from '../shared/discord-ops.js';
@@ -31,6 +33,29 @@ import {replyEphemeral} from '../shared/reply.js';
 import {KeyedMutex} from '../shared/keyed-mutex.js';
 import {auditAdminAction} from '../shared/audit.js';
 import {isNotFoundError} from '../shared/discord-ops.js';
+import {EMBED_COLORS} from '../../platform/embed-style.js';
+
+/**
+ * 📨 チケット受付パネルの埋め込み
+ * 通常チケットと月隠れ相談で題名・色・説明を切り替える。
+ * 説明文は従来の通常メッセージ本文をそのまま移したもので、文面は変えない。
+ */
+export function buildTicketPanelEmbed(kind: TicketKind): EmbedBuilder {
+  if (kind === 'tsukigakure') {
+    return new EmbedBuilder()
+      .setColor(EMBED_COLORS.muted)
+      .setTitle('🌙 月隠れ相談受付')
+      .setDescription(
+        '特定のメンバーとの相性や人間関係で浮上しづらい方は、下のボタンから非公開で相談できます。相談内容は月隠れ担当だけが閲覧し、通常の対応記録には残しません。苦手という理由だけで相手が処罰されることはありません。',
+      );
+  }
+  return new EmbedBuilder()
+    .setColor(EMBED_COLORS.primary)
+    .setTitle('🎫 チケット受付')
+    .setDescription(
+      '運営への個別相談は、下のボタンからチケットを開いてください。チケット内はあなたと運営だけが見られます。',
+    );
+}
 
 const ticketMutex = new KeyedMutex();
 
@@ -439,10 +464,10 @@ export async function handleTicketCommand(
       .setStyle(ButtonStyle.Primary)
       .setLabel('チケットを開く');
     const row = new ActionRowBuilder<ButtonBuilder>().addComponents(button);
-    await sendChannelMessage(
+    await sendChannelEmbed(
       deps.client,
       interaction.options.getChannel('channel', true).id,
-      'チケット受付\n運営への個別相談は、下のボタンからチケットを開いてください。チケット内はあなたと運営だけが見られます。',
+      buildTicketPanelEmbed('general'),
       {components: [row]},
     );
     auditAdminAction({
@@ -472,10 +497,10 @@ export async function handleTicketCommand(
       .setStyle(ButtonStyle.Secondary)
       .setLabel('月隠れ相談を開く');
     const row = new ActionRowBuilder<ButtonBuilder>().addComponents(button);
-    await sendChannelMessage(
+    await sendChannelEmbed(
       deps.client,
       interaction.options.getChannel('channel', true).id,
-      '月隠れ相談受付\n特定のメンバーとの相性や人間関係で浮上しづらい方は、下のボタンから非公開で相談できます。相談内容は月隠れ担当だけが閲覧し、通常の対応記録には残しません。苦手という理由だけで相手が処罰されることはありません。',
+      buildTicketPanelEmbed('tsukigakure'),
       {components: [row]},
     );
     auditAdminAction({

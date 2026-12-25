@@ -5,6 +5,7 @@ import type {GuildSettingsMap} from '../../platform/guild-settings.js';
 import {sendChannelEmbed} from '../shared/discord-ops.js';
 import {logger} from '../../platform/logger.js';
 import {truncateWithEllipsis} from '../../platform/text.js';
+import {EMBED_COLORS} from '../../platform/embed-style.js';
 
 /**
  * 📝 ログEmbedの指定内容
@@ -22,13 +23,14 @@ export interface LogEmbedSpec {
 /**
  * 🧩 ログEmbedの色定数
  * 参加・成功は green、削除・拒否・失敗は red、退出・編集は orange、
- * その他は blue を使う 24bit RGB 値。Object.freeze で固定し、実行中に書き換えない。
+ * その他は blue を使う。色そのものは共通定義 EMBED_COLORS を正とし、
+ * ここではログ用の意味名へ対応付けるだけにする。
  */
 export const LOG_COLORS = Object.freeze({
-  green: 5763719,
-  red: 15158332,
-  orange: 15105570,
-  blue: 3447003,
+  green: EMBED_COLORS.success,
+  red: EMBED_COLORS.danger,
+  orange: EMBED_COLORS.orange,
+  blue: EMBED_COLORS.primary,
 } as const);
 
 const EMBED_TOTAL_MAX = 6000;

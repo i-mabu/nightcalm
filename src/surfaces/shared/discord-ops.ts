@@ -94,16 +94,23 @@ export async function sendChannelMessage(
 
 /**
  * 📨 テキストチャンネルへのEmbed送信
- * Embed 1件をメンション抑制付きで送る。
+ * Embed 1件をメンション抑制付きで送る。ボタン行も一緒に付けられる。
  * 送信先の検証と失敗時の例外はメッセージ送信と同じ扱いとする。
  */
 export async function sendChannelEmbed(
   client: Client,
   channelId: string,
   embed: EmbedBuilder,
+  options: {
+    components?: ActionRowBuilder<ButtonBuilder>[];
+  } = {},
 ): Promise<Message> {
   const channel = await fetchTextChannel(client, channelId);
-  return channel.send({embeds: [embed], allowedMentions: {parse: []}});
+  return channel.send({
+    embeds: [embed],
+    ...(options.components ? {components: options.components} : {}),
+    allowedMentions: {parse: []},
+  });
 }
 
 /**

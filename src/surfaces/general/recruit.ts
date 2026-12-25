@@ -15,6 +15,8 @@ import type {RecruitmentRecord} from '../../platform/database/index.js';
 import {logger} from '../../platform/logger.js';
 import type {GuildDeps} from '../shared/deps.js';
 import {canUseStaffOperation} from '../shared/staff-roles.js';
+import {EMBED_COLORS} from '../../platform/embed-style.js';
+import {truncateWithEllipsis} from '../../platform/text.js';
 
 /**
  * 📌 募集モーダルの識別子
@@ -135,6 +137,7 @@ function statusLabel(
  * 📨 募集メッセージの埋め込み
  * 状態（募集中／満員／締切）をタイトルと色で示し、日時・参加枠・参加者・備考を並べる。
  * 参加者はメンション形式で参加順に列挙し、誰もいなければその旨を書く。
+ * 定員50人では1フィールドの上限1024文字を超えるため、参加者は複数フィールドへ分ける。
  */
 export function buildRecruitmentEmbed(
   recruitment: RecruitmentRecord,
@@ -142,11 +145,19 @@ export function buildRecruitmentEmbed(
 ): EmbedBuilder {
   const label = statusLabel(recruitment, participants);
   const color =
-    label === '募集中' ? 0x57f287 : label === '満員' ? 0xfee75c : 0x99aab5;
+    label === '募集中'
+      ? EMBED_COLORS.success
+      : label === '満員'
+        ? EMBED_COLORS.warning
+        : EMBED_COLORS.muted;
   const remaining = Math.max(0, recruitment.capacity - participants.length);
   const embed = new EmbedBuilder()
-    .setTitle(`${recruitment.title}`)
-    .setDescription(recruitment.body)
+    .setTitle(
+      truncateWithEllipsis(`【${label}】${recruitment.title || '募集'}`, 256),
+    )
+    .setDescription(
+      truncateWithEllipsis(recruitment.body || '（募集内容なし）', 4096),
+    )
     .setColor(color)
     .addFields(
       {name: '募集者', value: `<@${recruitment.creatorId}>`, inline: true},
@@ -159,19 +170,46 @@ export function buildRecruitmentEmbed(
       },
     );
   if (recruitment.schedule !== '') {
-    embed.addFields({name: '日時', value: recruitment.schedule, inline: true});
+    embed.addFields({
+      name: '日時',
+      value: truncateWithEllipsis(recruitment.schedule, 1024),
+      inline: true,
+    });
   }
-  embed.addFields({
-    name: `参加者（${participants.length}人）`,
-    value:
-      participants.length === 0
-        ? 'まだいません。参加ボタンからどうぞ。'
-        : participants
-            .map((userId, index) => `${index + 1}. <@${userId}>`)
-            .join('\n'),
-  });
+  if (participants.length === 0) {
+    embed.addFields({
+      name: '参加者（0人）',
+      value: 'まだいません。参加ボタンからどうぞ。',
+    });
+  } else {
+    const lines = participants.map(
+      (userId, index) => `${index + 1}. <@${userId}>`,
+    );
+    const chunks: string[] = [];
+    let chunk = '';
+    for (const line of lines) {
+      const next = chunk === '' ? line : `${chunk}\n${line}`;
+      if (Array.from(next).length > 1024 && chunk !== '') {
+        chunks.push(chunk);
+        chunk = line;
+      } else {
+        chunk = next;
+      }
+    }
+    if (chunk !== '') chunks.push(chunk);
+    chunks.forEach((value, index) => {
+      embed.addFields({
+        name:
+          index === 0 ? `参加者（${participants.length}人）` : '参加者（続き）',
+        value,
+      });
+    });
+  }
   if (recruitment.note !== '') {
-    embed.addFields({name: '備考', value: recruitment.note});
+    embed.addFields({
+      name: '備考',
+      value: truncateWithEllipsis(recruitment.note, 1024),
+    });
   }
   embed.setFooter({
     text:

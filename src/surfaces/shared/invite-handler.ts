@@ -30,6 +30,7 @@ import {
 import {sendInviteLogEmbed} from './invite-tracker.js';
 import {replyEphemeral} from './reply.js';
 import {KeyedMutex} from './keyed-mutex.js';
+import {EMBED_COLORS} from '../../platform/embed-style.js';
 import {auditAdminAction} from './audit.js';
 
 const linkMutex = new KeyedMutex();
@@ -209,7 +210,7 @@ export function buildPlacedPanel(): {
   components: ActionRowBuilder<ButtonBuilder>[];
 } {
   const embed = new EmbedBuilder()
-    .setColor(0x5865f2)
+    .setColor(EMBED_COLORS.primary)
     .setTitle('🔗 招待リンク発行パネル')
     .setDescription(
       '下のボタンから、専用招待リンクを作成できます。\n' +
@@ -366,6 +367,7 @@ export async function handleInviteCommand(
     await interaction.reply({
       embeds: [recentEmbed(deps.store.recentInviteJoins(guildId, 10))],
       flags: MessageFlags.Ephemeral,
+      allowedMentions: {parse: []},
     });
     return true;
   }

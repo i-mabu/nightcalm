@@ -10,6 +10,8 @@ import {
   type BlackjackState,
   type GameOutcomeName,
 } from '../../domains/economy/games.js';
+import {EMBED_COLORS} from '../../platform/embed-style.js';
+import {truncateWithEllipsis} from '../../platform/text.js';
 
 /**
  * 🎨 ゲームメニューの表示内容
@@ -35,7 +37,7 @@ export function menuEmbed(balance: number): EmbedBuilder {
         '❓ クイズ　勝ち +15pt / 負け -5pt\n' +
         '🔢 数字当て　勝ち +20pt / 負け -5pt',
     })
-    .setColor(0x5865f2);
+    .setColor(EMBED_COLORS.primary);
 }
 
 /**
@@ -103,7 +105,7 @@ export function backRow(): ActionRowBuilder<ButtonBuilder> {
 
 /**
  * 📌 決着結果Embedの組み立て
- * 勝ち・ジャックポットは緑系、負けは赤、引き分けは黄で色分けし、
+ * 勝ちは緑、ジャックポットと引き分けは黄、負けは赤で色分けし、
  * 末尾にポイント変動と精算後の残高を必ず付ける。
  */
 export function resultEmbed(args: {
@@ -115,16 +117,26 @@ export function resultEmbed(args: {
   fields?: Array<{name: string; value: string; inline?: boolean}>;
 }): EmbedBuilder {
   const color =
-    args.outcome === 'win' || args.outcome === 'jackpot'
-      ? 0x00ff00
-      : args.outcome === 'lose'
-        ? 0xff0000
-        : 0xffff00;
+    args.outcome === 'win'
+      ? EMBED_COLORS.success
+      : args.outcome === 'jackpot'
+        ? EMBED_COLORS.warning
+        : args.outcome === 'lose'
+          ? EMBED_COLORS.danger
+          : EMBED_COLORS.warning;
   const embed = new EmbedBuilder()
-    .setTitle(args.title)
-    .setDescription(args.description)
-    .setColor(args.outcome === 'jackpot' ? 0xffd700 : color);
-  if (args.fields) embed.addFields(args.fields);
+    .setTitle(truncateWithEllipsis(args.title, 256))
+    .setDescription(truncateWithEllipsis(args.description, 4096))
+    .setColor(color);
+  if (args.fields) {
+    embed.addFields(
+      args.fields.slice(0, 23).map(field => ({
+        name: truncateWithEllipsis(field.name || '（項目）', 256),
+        value: truncateWithEllipsis(field.value || '（なし）', 1024),
+        inline: field.inline ?? false,
+      })),
+    );
+  }
   embed.addFields(
     {name: 'ポイント変動', value: formatGamePoints(args.delta), inline: true},
     {name: '所持ポイント', value: `${args.balance}pt`, inline: true},
@@ -164,7 +176,7 @@ export function blackjackPayload(state: BlackjackState): {
           `あなた: **${state.player.join(' / ')}**（合計 **${blackjackTotal(state.player)}**）\n` +
             `ディーラー: **${state.dealer[0]} / ?**\n\n「ヒット」でカードをもう1枚引き、「スタンド」でこの手札で勝負します。`,
         )
-        .setColor(0x5865f2),
+        .setColor(EMBED_COLORS.primary),
     ],
     components: [
       new ActionRowBuilder<ButtonBuilder>().addComponents(

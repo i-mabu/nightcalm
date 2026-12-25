@@ -2,6 +2,7 @@ import {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
+  EmbedBuilder,
   MessageFlags,
 } from 'discord.js';
 import type {ButtonInteraction, ChatInputCommandInteraction} from 'discord.js';
@@ -21,8 +22,28 @@ import {
   addGuildRole,
   deleteChannelMessage,
   isNotFoundError,
-  sendChannelMessage,
+  sendChannelEmbed,
 } from '../shared/discord-ops.js';
+import {EMBED_COLORS} from '../../platform/embed-style.js';
+import {truncateWithEllipsis} from '../../platform/text.js';
+
+/**
+ * 📨 ロールパネルの埋め込み
+ * 作成時に指定された説明文をそのまま説明欄へ移し、題名と色だけを他のパネルとそろえる。
+ * 説明文が空の場合は案内文を置き、空の埋め込みにならないようにする。
+ */
+export function buildRolePanelEmbed(description: string): EmbedBuilder {
+  const text = description.trim();
+  return new EmbedBuilder()
+    .setColor(EMBED_COLORS.primary)
+    .setTitle('🎭 ロールパネル')
+    .setDescription(
+      truncateWithEllipsis(
+        text === '' ? '下のボタンからロールを受け取れます。' : text,
+        4096,
+      ),
+    );
+}
 
 /**
  * 🤖 影縫管理コマンドの振り分け
@@ -370,15 +391,11 @@ async function handleRolePanel(
     return;
   }
   const row = new ActionRowBuilder<ButtonBuilder>().addComponents(buttons);
-  const sent = await sendChannelMessage(
+  const sent = await sendChannelEmbed(
     deps.client,
     channel.id,
-    Array.from(title).slice(0, 2000).join(''),
-    {
-      components: [row],
-
-      suppressMentions: true,
-    },
+    buildRolePanelEmbed(title),
+    {components: [row]},
   );
   deps.settings.set(guildId, `role-panel:${sent.id}`, roleIds);
   auditAdminAction({
