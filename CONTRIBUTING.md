@@ -1,6 +1,8 @@
 # Contributing
 
-Thanks for your interest. nightcalm is a private-bot suite: the operator
+[English](CONTRIBUTING.md) | [日本語](CONTRIBUTING.ja.md)
+
+Thanks for your interest. nightcalm is an invite-only bot suite: the operator
 runs all five bots for their own guilds only. Issues and pull requests
 are welcome, but features that assume public multi-tenant hosting
 (per-guild feature gates, quotas, abuse scoring) are intentionally out
@@ -89,7 +91,7 @@ request.
 - **File names**: kebab-case (`commands-backstage.ts`,
   `guild-guard.ts`), not the guide's naming for files.
 - **Externally dictated names**: environment variable names
-  (`NIGHTCALM_*` and the legacy-prefixed fallbacks), database table
+  (`NIGHTCALM_*`; old `P1228_*` names are not read, except the `NIGHTCALM_TRUSTED_GUILD_IDS` alias), database table
   and column names (including legacy names kept for compatibility,
   such as `trusted_guilds`), Discord command/option names, and names
   coming from external APIs keep their existing form even when they
@@ -107,7 +109,7 @@ request.
   `scripts/check-public.mjs` (and its `--history` mode in CI)
   enforces this. The legacy name may appear only in the migration /
   compatibility documents and code paths the scan allowlists.
-- **Database compatibility**: migrations `001`–`008` are frozen for
+- **Database compatibility**: migrations `001`–`009` are frozen for
   compatibility with existing databases. Schema changes go in a new
   numbered migration, never by editing an old one. The SQL files under
   `src/platform/database/migrations/` and the embedded copies must stay

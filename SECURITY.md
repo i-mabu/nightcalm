@@ -1,5 +1,7 @@
 # Security policy
 
+[English](SECURITY.md) | [日本語](SECURITY.ja.md)
+
 ## Reporting a vulnerability
 
 Please report vulnerabilities privately via GitHub's **Private
@@ -17,7 +19,7 @@ release branches; fixes land on `main`.
 
 ## Threat model (summary)
 
-nightcalm is a **private** bot suite: the operator runs all five bots
+nightcalm is an **invite-only** bot suite: the operator runs all five bots
 for their own guilds only. It is not designed for public multi-tenant
 hosting.
 

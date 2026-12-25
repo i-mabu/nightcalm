@@ -1,285 +1,293 @@
 # nightcalm
 
-nightcalm は、Discord Bot 5体で構成される招待制 Bot スイートです。
-TypeScript / Node.js 22 以上で動作し、5体が単一の SQLite データベースを
-共有します。コードベースは1つ（モジュラーモノリス）で、Bot ごとに
-1プロセスで起動します。
+[English](README.md) | [日本語](README.ja.md)
 
-前身は nightcalm で、機能・コマンド・利用者向け文面・データベース互換性を
-保ちながら内部アーキテクチャを再設計したものです。設計判断は
-[DESIGN.md](DESIGN.md)、nightcalm からの移行手順は
-[docs/migration-from-p1228.md](docs/migration-from-p1228.md)、経緯は
-[docs/history.md](docs/history.md) を参照してください。
+nightcalm is an invite-only Discord bot suite made of five bots.
+It runs on TypeScript / Node.js 22 or later, and all five bots share a
+single SQLite database. There is one codebase (a modular monolith),
+with one process per bot.
 
-> **nightcalm は招待制 Bot です。** 許可リスト
-> （`NIGHTCALM_ALLOWED_GUILD_IDS` と、`/owner allow-add` で DB に追加した
-> 分）に入ったギルドでのみ動作します。それ以外のギルドからは全 Bot が
-> 退出し、インタラクションも拒否します。許可ギルドでは全機能が有効で、
-> 機能ゲートや日次クォータはありません。初回起動前に、参加中の全ギルド ID
-> を許可リストへ設定してください（空のままだと安全側の既定として
-> 全ギルドから退出します）。
+The internal architecture was redesigned while preserving features,
+commands, user-facing text, and database compatibility. See
+[DESIGN.md](DESIGN.md) for design decisions,
+[docs/migration-from-p1228.md](docs/migration-from-p1228.md) for
+migration from the previous version, and
+[docs/history.md](docs/history.md) for the background.
 
-## Bot 一覧
+> **nightcalm is invite-only.** It operates only in guilds on the
+> allowlist (`NIGHTCALM_ALLOWED_GUILD_IDS` plus entries added to the DB
+> via `/owner allow-add`). All bots leave every other guild and deny its
+> interactions. In allowed guilds every feature is enabled; there are no
+> feature gates or daily quotas. Before first start, set the IDs of all
+> guilds the bots have joined in the allowlist (if it is empty, the
+> safe-side default is to leave all guilds).
 
-| Bot ID         | 表示名 | 役割                                                                                            | コマンド |
-| -------------- | ------ | ----------------------------------------------------------------------------------------------- | -------- |
-| `general`      | 星燈   | 汎用 Bot。ポイント、ゲーム、ショップ、チケット、募集、AI 応答、招待追跡、ロールパネル、`/owner` | 19件     |
-| `backstage`    | 影縫   | 管理・裏方 Bot。参加/退出通知、自動ロール、各種ログ、スティッキー、VC 自動作成など              | 11件     |
-| `tsuyu`        | 月結   | サイト連携通知 Bot。サイト API をポーリングし、更新を Embed で通知                              | なし     |
-| `read_aloud_a` | 言ノ葉 | 読み上げ Bot（A）。VOICEVOX 互換 API による読み上げと、whisper 互換 API による文字起こし        | 8件      |
-| `read_aloud_b` | 紡言   | 読み上げ Bot（B）。言ノ葉と同じ機能の2台目                                                      | 8件      |
+## Bots
 
-コマンド定義は合計38件です（星燈19＋影縫11＋読み上げ8。読み上げの8件は
-言ノ葉・紡言の両方に登録されるため、登録件数の合計は46件になります）。
+| Bot ID         | Display name | Role                                                                                              | Commands |
+| -------------- | ------------ | ------------------------------------------------------------------------------------------------- | -------- |
+| `general`      | 星燈         | General bot: points, games, shop, tickets, recruitments, AI replies, invite tracking, role panels, `/owner` | 19       |
+| `backstage`    | 影縫         | Admin / backstage bot: join/leave notices, auto-roles, various logs, sticky messages, auto VC creation, etc. | 11       |
+| `tsuyu`        | 月結         | Site-integration notification bot: polls the site API and posts updates as embeds                  | None     |
+| `read_aloud_a` | 言ノ葉       | Read-aloud bot (A): text-to-speech via a VOICEVOX-compatible API and transcription via a whisper-compatible API | 8        |
+| `read_aloud_b` | 紡言         | Read-aloud bot (B): a second instance with the same features as 言ノ葉                              | 8        |
 
-- 星燈（19件）: `/ping`、`/role-panel`、`/omikuji`、`/points`、
-  `/lottery`、`/shop`、`/buy`、`/ticket`、`/tsukigakure`、`/game`、
-  `/today`、`/random`、`/profile`、`/ranking`、`/ai`、`/invite`、
-  `/recruit`、`/staff-roles`、`/owner`
-- 影縫（11件）: `/welcome`、`/goodbye`、`/autorole`、`/blacklist`、
-  `/logs`、`/sticky`、`/game-config`、`/vc-auto`、`/game-points`、
-  `/game-logs`、`/game-stats`
-- 言ノ葉・紡言（各8件）: `/join`、`/leave`、`/say`、`/config`、
-  `/guild-config`、`/dictionary`、`/speakers`、`/transcribe`
+There are 38 command definitions in total (星燈 19 + 影縫 11 +
+read-aloud 8; the 8 read-aloud commands are registered on both 言ノ葉
+and 紡言, so registrations total 46).
 
-`/recruit` は募集テンプレート（タイトル・日時・内容・募集人数・備考）を
-入力フォームで受け取り、参加／辞退／締切ボタン付きの募集メッセージを
-投稿します。募集人数は参加ボタンで入れる人数（1〜50人、募集者自身は
-自動では数えません）で、定員に達すると参加ボタンが押せなくなり、
-超過して押した場合はエラー文が本人だけに返ります。辞退で空きが出れば
-再び参加でき、締切と再開は募集者本人（または夜衛以上の役職・
-サーバー管理権限の保持者）だけができます。募集と参加者は DB に保存されるため、
-Bot の再起動後もボタンはそのまま使えます。
+- 星燈 (19): `/ping`, `/role-panel`, `/omikuji`, `/points`, `/lottery`,
+  `/shop`, `/buy`, `/ticket`, `/tsukigakure`, `/game`, `/today`,
+  `/random`, `/profile`, `/ranking`, `/ai`, `/invite`, `/recruit`,
+  `/staff-roles`, `/owner`
+- 影縫 (11): `/welcome`, `/goodbye`, `/autorole`, `/blacklist`, `/logs`,
+  `/sticky`, `/game-config`, `/vc-auto`, `/game-points`, `/game-logs`,
+  `/game-stats`
+- 言ノ葉 / 紡言 (8 each): `/join`, `/leave`, `/say`, `/config`,
+  `/guild-config`, `/dictionary`, `/speakers`, `/transcribe`
 
-Bot の表示名、「〜中」のウォッチング文言、利用者向けの日本語文面は
-nightcalm から原則変更していません。
+`/recruit` takes a recruitment template (title, date/time, details,
+capacity, notes) via a form and posts a recruitment message with
+join / leave / close buttons. Capacity is the number of people who can
+join via the button (1-50; the organizer is not counted automatically);
+once full, the join button is disabled, and pressing it beyond capacity
+returns an error visible only to that user. Leaving frees a slot so
+others can join again; closing and reopening can only be done by the
+organizer (or holders of 夜衛-or-above roles / server admin permission).
+Recruitments and participants are stored in the DB, so buttons keep
+working after a bot restart.
 
-## クイックスタート
+Bot display names, "watching" status text, and Japanese user-facing
+strings are in principle unchanged from before.
 
-### 前提
+## Quick start
 
-- Node.js 22 以上
-- Discord アプリを Bot ごとに1つ、合計5つ
-  （[Discord Developer Portal](https://discord.com/developers/applications)
-  で作成）
-- 任意の外部サービス（文字起こしは未設定で無効、読み上げと `/ai` は
-  既定の接続先でサービスが動いていないと実行時にエラーになります）:
-  - 読み上げ: VOICEVOX ENGINE 互換 API
-  - 文字起こし: whisper.cpp server 互換 API
-  - `/ai`: llama-server の OpenAI 互換 API
+### Prerequisites
 
-Opus コーデックは純 JS 実装（opusscript）のため、ネイティブビルドは
-不要です。ネイティブ依存は better-sqlite3 のみで、通常は prebuild が
-取得されます。prebuild が無い環境ではソースビルドに
-python3 / make / g++ が必要です。
+- Node.js 22 or later
+- One Discord application per bot, five in total (create them in the
+  [Discord Developer Portal](https://discord.com/developers/applications))
+- Optional external services (transcription is disabled when unset;
+  read-aloud and `/ai` error at runtime if no service is running at the
+  default endpoint):
+  - Read-aloud: VOICEVOX ENGINE-compatible API
+  - Transcription: whisper.cpp server-compatible API
+  - `/ai`: llama-server OpenAI-compatible API
 
-特権インテントは次の Bot で有効化が必要です。
+The Opus codec is a pure-JS implementation (opusscript), so no native
+build is needed. The only native dependency is better-sqlite3, which
+normally fetches a prebuild. On environments without a prebuild, source
+builds need python3 / make / g++.
 
-| Bot                              | 必要な特権インテント                          |
+Privileged intents must be enabled for these bots:
+
+| Bot                              | Required privileged intents                   |
 | -------------------------------- | --------------------------------------------- |
-| 影縫（backstage）                | Server Members Intent、Message Content Intent |
-| 言ノ葉・紡言（read_aloud_a / b） | Message Content Intent                        |
-| 星燈（general）・月結（tsuyu）   | なし                                          |
+| 影縫 (backstage)                 | Server Members Intent, Message Content Intent |
+| 言ノ葉 / 紡言 (read_aloud_a / b) | Message Content Intent                        |
+| 星燈 (general) / 月結 (tsuyu)    | None                                          |
 
-招待時は `bot` と `applications.commands` スコープを使い、使う機能に
-応じた権限（メッセージ送信・埋め込み・ロール管理・チャンネル管理・
-VC 接続/発言など）を付与してください。
+When inviting, use the `bot` and `applications.commands` scopes and
+grant the permissions the features you use need (send messages, embeds,
+manage roles, manage channels, connect/speak in VC, etc.).
 
-### 起動
+### Starting
 
 ```sh
 npm ci
-cp .env.example .env   # トークンと許可ギルド ID を記入する（.env はコミットしない）
+cp .env.example .env   # fill in tokens and allowed guild IDs (never commit .env)
 npm run build
-node --env-file=.env dist/src/index.js            # 全 Bot
-node --env-file=.env dist/src/index.js general    # 星燈のみ
+node --env-file=.env dist/src/index.js            # all bots
+node --env-file=.env dist/src/index.js general    # 星燈 only
 ```
 
-起動引数は `general` / `backstage` / `tsuyu` / `read_aloud_a` /
-`read_aloud_b` のいずれか1つ、または無指定・`all` で全 Bot です。
-`npm start` でも `.env` を読んで全 Bot を起動できます。
+The startup argument is one of `general` / `backstage` / `tsuyu` /
+`read_aloud_a` / `read_aloud_b`, or omitted / `all` for all bots.
+`npm start` also reads `.env` and starts all bots.
 
-起動時の挙動:
+Startup behavior:
 
-- トークンが未設定の Bot は構造化ログ
-  （`bot_skipped_missing_token`）を出して起動対象から外れます。
-  起動できる Bot が1つもなければ正常終了（終了コード0）します。
-- 同じトークンが複数の Bot に設定されている場合、起動引数が不正な
-  場合、設定値の検証に失敗した場合は、起動せず終了コード1で終了します。
-- 1体の起動に失敗しても、他の Bot の起動は継続します。全滅した場合のみ
-  終了コード1で終了します。
+- A bot with no token configured emits a structured log
+  (`bot_skipped_missing_token`) and is excluded from startup. If no bot
+  can start, the process exits normally (exit code 0).
+- If the same token is configured for multiple bots, the startup
+  argument is invalid, or config validation fails, nothing starts and
+  the exit code is 1.
+- If one bot fails to start, the others still start. Exit code 1 only
+  when all fail.
 
-## 設定（環境変数）
+## Configuration (environment variables)
 
-雛形は [.env.example](.env.example) です。各変数の用途・必須/任意・
-既定値はそちらにもコメントで書かれています。
+The template is [.env.example](.env.example), which also documents each
+variable's purpose, whether it is required, and its default.
 
-正の名前は `NIGHTCALM_*` です。旧名 `P1228_*` は読みません。
-例外は次の2点です。
+The canonical names are `NIGHTCALM_*`. The old `P1228_*` names are not
+read. There are two exceptions:
 
-- `NIGHTCALM_ALLOWED_GUILD_IDS` の旧名
-  `NIGHTCALM_TRUSTED_GUILD_IDS` も読めます。
-- `VOICEVOX_BASE_URL`、`LLAMA_BASE_URL`、`YANAGI_API_BASE_URL`、
-  `YANAGI_INTEGRATION_SECRET`、`YANAGI_HEARTBEAT_SECRET` は
-  接頭辞なしの名前です。
+- The old name `NIGHTCALM_TRUSTED_GUILD_IDS` is still read as an alias
+  for `NIGHTCALM_ALLOWED_GUILD_IDS`.
+- `VOICEVOX_BASE_URL`, `LLAMA_BASE_URL`, `YANAGI_API_BASE_URL`,
+  `YANAGI_INTEGRATION_SECRET`, and `YANAGI_HEARTBEAT_SECRET` have no prefix.
 
-設定値は起動時に検証されます。URL は http / https のみで、ユーザー情報
-（`user:password@`）やフラグメントを含められません。Discord の ID は
-17〜20桁の数字、数値には上限があります（音声キャッシュ 1048576 MB、
-TTL 8760 時間、ポーリング間隔 86400 秒）。不正な値があると、実際に
-読んだ環境変数名を明示して起動に失敗します。
+Values are validated at startup. URLs must be http / https and cannot
+contain userinfo (`user:password@`) or fragments. Discord IDs are 17-20
+digit numbers, and numeric values have caps (audio cache 1048576 MB,
+TTL 8760 hours, polling interval 86400 seconds). An invalid value fails
+startup, naming the environment variable that was actually read.
 
-### Bot トークン
+### Bot tokens
 
-| 名前                           | 既定値               | 意味                  |
-| ------------------------------ | -------------------- | --------------------- |
-| `NIGHTCALM_GENERAL_TOKEN`      | 未設定（起動しない） | 星燈の Bot トークン   |
-| `NIGHTCALM_BACKSTAGE_TOKEN`    | 未設定（起動しない） | 影縫の Bot トークン   |
-| `NIGHTCALM_TSUYU_TOKEN`        | 未設定（起動しない） | 月結の Bot トークン   |
-| `NIGHTCALM_READ_ALOUD_A_TOKEN` | 未設定（起動しない） | 言ノ葉の Bot トークン |
-| `NIGHTCALM_READ_ALOUD_B_TOKEN` | 未設定（起動しない） | 紡言の Bot トークン   |
+| Name                           | Default           | Meaning                  |
+| ------------------------------ | ----------------- | ------------------------ |
+| `NIGHTCALM_GENERAL_TOKEN`      | Unset (not started) | 星燈 bot token         |
+| `NIGHTCALM_BACKSTAGE_TOKEN`    | Unset (not started) | 影縫 bot token         |
+| `NIGHTCALM_TSUYU_TOKEN`        | Unset (not started) | 月結 bot token         |
+| `NIGHTCALM_READ_ALOUD_A_TOKEN` | Unset (not started) | 言ノ葉 bot token       |
+| `NIGHTCALM_READ_ALOUD_B_TOKEN` | Unset (not started) | 紡言 bot token         |
 
-### アクセス制御・運用
+### Access control / operations
 
-| 名前                          | 既定値                  | 意味                                                                                                                                                                                                |
-| ----------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NIGHTCALM_ALLOWED_GUILD_IDS` | 空                      | **必須**。動作してよいギルド ID のカンマ区切り一覧。`/owner` では削除できず、ブラックリストにも登録できない。DB の許可リストと合わせて空だと全ギルドから退出する（起動時に `allowlist_empty` 警告） |
-| `NIGHTCALM_OWNER_USER_ID`     | 未設定（`/owner` 無効） | Bot オーナーのユーザー ID。`/owner` を有効化する                                                                                                                                                    |
-| `NIGHTCALM_OPS_WEBHOOK_URL`   | 未設定（通知なし）      | 運営通報（未許可／ブラックリストギルドからの退出）の送信先 Webhook URL                                                                                                                              |
-| `NIGHTCALM_ALERT_WEBHOOK_URL` | 未設定                  | 将来の警告通知用に予約。現在は読み込みと検証のみで、送信する機能はない                                                                                                                              |
-| `NIGHTCALM_LOG_LEVEL`         | `info`                  | ログの最小レベル（`debug` / `info` / `warn` / `error`）。調査時は `debug`                                                                                                                           |
+| Name                          | Default                 | Meaning |
+| ----------------------------- | ----------------------- | ------- |
+| `NIGHTCALM_ALLOWED_GUILD_IDS` | Empty                   | **Required.** Comma-separated list of guild IDs allowed to operate. Cannot be removed via `/owner` and cannot be blacklisted. If combined with the DB allowlist it is empty, bots leave all guilds (`allowlist_empty` warning at startup) |
+| `NIGHTCALM_OWNER_USER_ID`     | Unset (`/owner` disabled) | Bot owner's user ID. Enables `/owner` |
+| `NIGHTCALM_OPS_WEBHOOK_URL`   | Unset (no notifications) | Webhook URL for operator reports (leaving unapproved / blacklisted guilds) |
+| `NIGHTCALM_ALERT_WEBHOOK_URL` | Unset                   | Reserved for future alert notifications. Currently only read and validated; nothing sends to it |
+| `NIGHTCALM_LOG_LEVEL`         | `info`                  | Minimum log level (`debug` / `info` / `warn` / `error`). Use `debug` when investigating |
 
-### ストレージ
+### Storage
 
-| 名前                              | 既定値                   | 意味                                        |
-| --------------------------------- | ------------------------ | ------------------------------------------- |
-| `NIGHTCALM_DB_PATH`               | `data/nightcalm.sqlite3` | 共有 SQLite データベースのパス              |
-| `NIGHTCALM_AUDIO_CACHE_DIR`       | `data/audio-cache`       | 読み上げ音声キャッシュのディレクトリ        |
-| `NIGHTCALM_AUDIO_CACHE_MAX_MB`    | `512`                    | 音声キャッシュの上限（MB、上限 1048576）    |
-| `NIGHTCALM_AUDIO_CACHE_TTL_HOURS` | `24`                     | 音声キャッシュの保持時間（時間、上限 8760） |
+| Name                              | Default                  | Meaning                                    |
+| --------------------------------- | ------------------------ | ------------------------------------------ |
+| `NIGHTCALM_DB_PATH`               | `data/nightcalm.sqlite3` | Path of the shared SQLite database         |
+| `NIGHTCALM_AUDIO_CACHE_DIR`       | `data/audio-cache`       | Read-aloud audio cache directory           |
+| `NIGHTCALM_AUDIO_CACHE_MAX_MB`    | `512`                    | Audio cache cap (MB, max 1048576)          |
+| `NIGHTCALM_AUDIO_CACHE_TTL_HOURS` | `24`                     | Audio cache retention (hours, max 8760)    |
 
-### 外部サービス・サイト連携
+### External services / site integration
 
-| 名前                                | 既定値                     | 意味                                        |
-| ----------------------------------- | -------------------------- | ------------------------------------------- |
-| `VOICEVOX_BASE_URL`                 | `http://127.0.0.1:50021`   | VOICEVOX ENGINE 互換 API（読み上げ合成）    |
-| `LLAMA_BASE_URL`                    | `http://127.0.0.1:8080`    | llama-server OpenAI 互換 API（`/ai`）       |
-| `NIGHTCALM_STT_BASE_URL`            | 未設定（文字起こし無効）   | whisper.cpp server 互換 API（文字起こし）   |
-| `NIGHTCALM_STT_LANGUAGE`            | `ja`                       | 文字起こしの言語（言語コードまたは `auto`） |
-| `YANAGI_API_BASE_URL`               | 未設定（サイト連携無効）   | サイト API のベース URL                     |
-| `YANAGI_INTEGRATION_SECRET`         | 未設定（サイト連携無効）   | サイト API の連携シークレット               |
-| `YANAGI_HEARTBEAT_SECRET`           | 未設定（heartbeat 無効）   | heartbeat 専用シークレット（連携とは別値）  |
-| `NIGHTCALM_TSUYU_NOTIFY_CHANNEL_ID` | 未設定（通知ポーラー無効） | 月結の通知先チャンネル ID                   |
-| `NIGHTCALM_TSUYU_POLL_SECONDS`      | `60`                       | 月結・星燈のポーリング間隔（秒、上限 86400）|
+| Name                                | Default                    | Meaning                                       |
+| ----------------------------------- | -------------------------- | --------------------------------------------- |
+| `VOICEVOX_BASE_URL`                 | `http://127.0.0.1:50021`   | VOICEVOX ENGINE-compatible API (speech synthesis) |
+| `LLAMA_BASE_URL`                    | `http://127.0.0.1:8080`    | llama-server OpenAI-compatible API (`/ai`)    |
+| `NIGHTCALM_STT_BASE_URL`            | Unset (transcription off)  | whisper.cpp server-compatible API (transcription) |
+| `NIGHTCALM_STT_LANGUAGE`            | `ja`                       | Transcription language (language code or `auto`) |
+| `YANAGI_API_BASE_URL`               | Unset (site integration off) | Site API base URL                           |
+| `YANAGI_INTEGRATION_SECRET`         | Unset (site integration off) | Site API integration secret                 |
+| `YANAGI_HEARTBEAT_SECRET`           | Unset (heartbeat off)      | Heartbeat-only secret (different value from integration) |
+| `NIGHTCALM_TSUYU_NOTIFY_CHANNEL_ID` | Unset (notify poller off)  | 月結 notification channel ID                  |
+| `NIGHTCALM_TSUYU_POLL_SECONDS`      | `60`                       | 月結 / 星燈 polling interval (seconds, max 86400) |
 
-月結の通知ポーラーは、`YANAGI_API_BASE_URL`、
-`YANAGI_INTEGRATION_SECRET`、`NIGHTCALM_TSUYU_NOTIFY_CHANNEL_ID` の
-3つがすべて設定されている場合のみ有効になります。通知の種別は
-`application` と `contact` の2種で、`contact` は Discord ID の無い
-（ログインなし）問い合わせだけを通知します。Discord ID のある問い合わせは
-星燈が通常チケットを開いて取り込みます（`YANAGI_API_BASE_URL` と
-`YANAGI_INTEGRATION_SECRET` の2つで有効、初回は過去分を取り込みません）。
-全5体は `YANAGI_API_BASE_URL` と `YANAGI_HEARTBEAT_SECRET` が設定されて
-いれば、Discord 接続中のみ60秒ごとに heartbeat を送ります。
+月結's notification poller is enabled only when all three of
+`YANAGI_API_BASE_URL`, `YANAGI_INTEGRATION_SECRET`, and
+`NIGHTCALM_TSUYU_NOTIFY_CHANNEL_ID` are set. Notification kinds are
+`application` and `contact`; `contact` only notifies inquiries without a
+Discord ID (no login). Inquiries with a Discord ID are imported by 星燈
+as regular tickets (enabled by the two of `YANAGI_API_BASE_URL` and
+`YANAGI_INTEGRATION_SECRET`; past items are not imported on first run).
+All five bots send a heartbeat every 60 seconds while connected to
+Discord, if `YANAGI_API_BASE_URL` and `YANAGI_HEARTBEAT_SECRET` are set.
 
-## 運用
+## Operations
 
-### アクセス制御
+### Access control
 
-- 許可されていないギルドからは、参加時（GuildCreate）と60秒ごとの
-  走査で全 Bot が退出し、インタラクションは「このBotは非公開です」と
-  拒否します。
-- ブラックリストは DB の許可追加分より優先します。設定の許可ギルドは
-  ブラックリストへの登録自体を拒否します。
-- `/owner` だけは許可状態によらずオーナーが実行できます（ただし
-  ブラックリスト登録中のギルドでは無応答で退出します）。
+- All bots leave unapproved guilds on join (GuildCreate) and on a
+  60-second scan, and deny interactions with "このBotは非公開です"
+  (this bot is private).
+- The blacklist takes precedence over DB allowlist additions. Configured
+  allowed guilds cannot be blacklisted at all.
+- Only `/owner` can be run by the owner regardless of allowlist status
+  (but in a blacklisted guild the bots leave without responding).
 
-### 管理・デバッグ
+### Administration / debugging
 
-- 管理コマンドの実行可否は運営役職の配分で判定します。星燈の
-  `/staff-roles set` で月主・近侍・月司・宵守・夜司・夜衛のロールを
-  登録すると、設定変更は近侍・月主のみ、日常対応は夜衛以上、のように
-  役職で分かれます。未登録の間は従来どおりサーバー管理権限
-  （ManageGuild）／管理者での判定です。ManageGuild／管理者保持者は
-  登録後も全操作ができます。コマンドの表示制限は付けていません
-  （役職保持者にも見えるようにするため）。`/owner` はオーナー本人専用です。
-- `/owner` のサブコマンドは `status` / `allow-add` / `allow-remove` /
-  `blacklist-add` / `blacklist-remove` / `guilds` の6件です。
-  破壊的な操作（`blacklist-add` / `allow-remove`）は対象ギルド名を
-  示す確認ボタンを挟みます。
-- `/owner status` で稼働時間・Gateway ping・DB 状態・ギルド数・
-  運営通報 Webhook の設定有無・ログレベルを、`/owner guilds` で
-  許可・ブラックリスト・参加中ギルドの一覧を確認できます。
-  `/ping` にも ping と稼働時間が出ます。
+- Whether admin commands can run is decided by staff role assignment.
+  Registering the 月主・近侍・月司・宵守・夜司・夜衛 roles via 星燈's
+  `/staff-roles set` splits permissions by role (for example, settings
+  changes only for 近侍・月主, day-to-day handling for 夜衛 and above).
+  Until registered, the conventional server-manage permission
+  (ManageGuild) / administrator check applies. ManageGuild /
+  administrator holders can do everything even after registration. No
+  command visibility restrictions are set (so role holders can see them).
+  `/owner` is for the owner only.
+- `/owner` has six subcommands: `status` / `allow-add` / `allow-remove`
+  / `blacklist-add` / `blacklist-remove` / `guilds`. Destructive
+  operations (`blacklist-add` / `allow-remove`) go through a confirmation
+  button showing the target guild name.
+- `/owner status` shows uptime, Gateway ping, DB state, guild count,
+  whether the operator-report webhook is configured, and log level;
+  `/owner guilds` lists allowed, blacklisted, and joined guilds.
+  `/ping` also shows ping and uptime.
 
-### ログ
+### Logs
 
-全ログは構造化 JSON Lines（1行1JSON）です。コマンド実行も
-`event="command_executed"` の構造化イベントとして記録されます。
+All logs are structured JSON Lines (one JSON per line). Command
+executions are also recorded as structured `event="command_executed"`
+events.
 
 ```json
 {"timestamp":"2026-12-12T04:30:00.000Z","level":"INFO","service":"general","event":"command_executed","command":"owner","subcommand":"guilds","route":"slash","result":"ok","guild_id":"...","channel_id":"...","user_id":"...","interaction_id":"...","duration_ms":12}
 {"timestamp":"2026-12-12T04:30:01.000Z","level":"WARN","service":"backstage","event":"health_check_failed","bot_id":"backstage","consecutive_failures":1,"error":{"name":"Error","message":"..."}}
 ```
 
-| フィールド  | 意味                                                                                                    |
-| ----------- | ------------------------------------------------------------------------------------------------------- |
-| `timestamp` | ISO 8601（UTC）                                                                                         |
-| `level`     | `DEBUG` / `INFO` / `WARN` / `ERROR`                                                                     |
-| `service`   | Bot 識別子（`general` / `backstage` / `tsuyu` / `read_aloud_a` / `read_aloud_b`、起動前は `nightcalm`） |
-| `event`     | snake_case のイベント名                                                                                 |
-| その他      | イベント固有フィールド（`guild_id` / `user_id` / `duration_ms` 等）                                     |
+| Field       | Meaning |
+| ----------- | ------- |
+| `timestamp` | ISO 8601 (UTC) |
+| `level`     | `DEBUG` / `INFO` / `WARN` / `ERROR` |
+| `service`   | Bot identifier (`general` / `backstage` / `tsuyu` / `read_aloud_a` / `read_aloud_b`; `nightcalm` before startup) |
+| `event`     | snake_case event name |
+| Others      | Event-specific fields (`guild_id` / `user_id` / `duration_ms`, etc.) |
 
-- 出力先は DEBUG/INFO が stdout、WARN/ERROR が stderr です
-  （journald は両方を取り込みます）。
-- 最小レベルは `NIGHTCALM_LOG_LEVEL`（既定 `info`）で制御します。
-- 状態を変更する管理・オーナー操作は `event="admin_action"` に
-  実行者・対象・結果が残ります（理由文などの自由入力は記録しません）。
-- 秘匿情報はキー名と値の両面で伏せ字にします（トークン、Webhook URL、
-  Bearer トークン、URL クエリ中の `token=` 等）。ユーザーの入力
-  テキスト（オプション値・メッセージ本文）は記録しません。
-- 継続障害（DB ヘルス、サイト通知ポーラー、退出失敗）は初回だけ
-  WARN し、以後は DEBUG、復旧時に INFO を1回出します。
+- DEBUG/INFO go to stdout, WARN/ERROR to stderr (journald captures both).
+- The minimum level is controlled by `NIGHTCALM_LOG_LEVEL` (default `info`).
+- State-changing admin / owner operations are recorded as
+  `event="admin_action"` with actor, target, and result (free-text input
+  such as reasons is not recorded).
+- Secrets are redacted by both key name and value (tokens, webhook URLs,
+  Bearer tokens, `token=` in URL queries, etc.). User input text
+  (option values, message bodies) is not recorded.
+- Ongoing failures (DB health, site notification poller, leave failures)
+  WARN only the first time, then DEBUG, with one INFO on recovery.
 
-調査の例（systemd + jq）:
+Investigation examples (systemd + jq):
 
 ```sh
-# エラーだけ
+# Errors only
 journalctl -u 'nightcalm@*' -o cat | jq -c 'select(.level=="ERROR")'
-# 特定ギルドのコマンド実行
+# Command executions in a specific guild
 journalctl -u nightcalm@general -o cat | jq -c 'select(.event=="command_executed" and .guild_id=="<ID>")'
-# 管理操作の監査
+# Admin action audit
 journalctl -u 'nightcalm@*' -o cat | jq -c 'select(.event=="admin_action")'
 ```
 
-### 正常終了（graceful shutdown）
+### Graceful shutdown
 
-SIGINT / SIGTERM を受けると、タイマー（ヘルスチェック、プレゼンス、
-許可されていないギルドの定期スキャン、サイト通知ポーラー）を止め、
-読み上げ Bot はボイスチャンネルから退出し、Discord クライアントを
-破棄してデータベースを閉じてから終了します。Bot ごとの停止には
-10秒のタイムアウトがあり、終了処理中に2回目のシグナルを受けると
-即時終了（終了コード1）します。
+On SIGINT / SIGTERM, timers (health checks, presence, the periodic
+unapproved-guild scan, the site notification poller) stop, read-aloud
+bots leave voice channels, Discord clients are destroyed, and the
+database is closed before exiting. Each bot's stop has a 10-second
+timeout; a second signal during shutdown exits immediately (exit code 1).
 
-### デプロイ（systemd）
+### Deployment (systemd)
 
-Bot ごとに1プロセスで運用する想定のテンプレートユニット
-[deploy/nightcalm@.service](deploy/nightcalm@.service) を用意しています。
+A template unit for one process per bot,
+[deploy/nightcalm@.service](deploy/nightcalm@.service), is provided.
 
-- 配置先: `/opt/nightcalm`（ビルド済み `dist/` を含む）
-- 実行ユーザー: 専用システムユーザー `nightcalm`（root では動かしません）。
-  事前に作成してください
-  （例: `useradd --system --home-dir /var/lib/nightcalm --shell /usr/sbin/nologin nightcalm`）。
-  既存 DB が root 所有の場合は、停止中に
-  `chown -R nightcalm:nightcalm /var/lib/nightcalm` で所有者を移してください
-- 環境ファイル: `/etc/nightcalm/common.env`（共通設定）と
-  `/etc/nightcalm/<bot>.env`（その Bot のトークン）。
-  `nightcalm` ユーザーが読める権限にしてください
-- 書き込み可能パス: `/var/lib/nightcalm`（`StateDirectory`）。
-  作業ディレクトリもここなので、既定の相対パス
-  （`data/nightcalm.sqlite3`、`data/audio-cache`）はそのまま使えます。
-  環境変数で別の場所を指す場合は、その場所も書き込み可能にしてください
-- 停止猶予: `TimeoutStopSec=30`（SIGTERM での正常終了を待つ）
+- Install location: `/opt/nightcalm` (including built `dist/`)
+- Run user: a dedicated system user `nightcalm` (never run as root).
+  Create it beforehand (for example
+  `useradd --system --home-dir /var/lib/nightcalm --shell /usr/sbin/nologin nightcalm`).
+  If an existing DB is root-owned, transfer ownership while stopped with
+  `chown -R nightcalm:nightcalm /var/lib/nightcalm`
+- Environment files: `/etc/nightcalm/common.env` (shared settings) and
+  `/etc/nightcalm/<bot>.env` (that bot's token). Make them readable by
+  the `nightcalm` user
+- Writable path: `/var/lib/nightcalm` (`StateDirectory`). It is also the
+  working directory, so the default relative paths
+  (`data/nightcalm.sqlite3`, `data/audio-cache`) work as-is. If you point
+  environment variables elsewhere, make those locations writable too
+- Stop grace: `TimeoutStopSec=30` (waits for graceful shutdown on SIGTERM)
 
 ```sh
 systemctl enable --now nightcalm@general
@@ -289,79 +297,80 @@ systemctl enable --now nightcalm@read_aloud_a
 systemctl enable --now nightcalm@read_aloud_b
 ```
 
-既存データベースからの移行は
-[docs/migration-from-p1228.md](docs/migration-from-p1228.md) を
-参照してください。
+For migration from an existing database, see
+[docs/migration-from-p1228.md](docs/migration-from-p1228.md).
 
-## 開発
+## Development
 
-`src/` は次のレイヤーに分かれています。依存の向きは
-`scripts/check-boundaries.mjs` で機械的に検査されます。
+`src/` is split into the layers below. Dependency direction is checked
+mechanically by `scripts/check-boundaries.mjs`.
 
 ```text
 src/
-  index.ts        入口シム（実体は app/main.ts）
+  index.ts        entry shim (real code in app/main.ts)
   app/            composition root
-    main.ts         データ駆動の BOT_STARTERS レジストリ、シグナル処理
-    runtime.ts      BotRuntime / BotHandle（正常終了の共通処理）
-    bots/           Bot ごとの起動処理（general / backstage / tsuyu / read-aloud）
-  surfaces/       Discord に面する層
-    general/        星燈のコマンド・イベント
-    backstage/      影縫の管理コマンド・イベント自動化
-    notify/         月結のサイト通知
-    read-aloud/     読み上げ・文字起こし
-    shared/         surfaces 共通部（コマンド定義、状態、応答ヘルパー等）
-  domains/        Discord 非依存のドメインロジック
-    access/         アクセス制御（許可ギルドリスト、退出監視、運営通報、オーナー）
-    economy/        ポイント・ゲームのロジック
-    invite/         招待追跡のロジック
+    main.ts         data-driven BOT_STARTERS registry, signal handling
+    runtime.ts      BotRuntime / BotHandle (shared graceful shutdown)
+    bots/           per-bot startup (general / backstage / tsuyu / read-aloud)
+  surfaces/       Discord-facing layer
+    general/        星燈 commands and events
+    backstage/      影縫 admin commands and event automation
+    notify/         月結 site notifications
+    read-aloud/     read-aloud and transcription
+    shared/         shared surface code (command definitions, state, reply helpers, etc.)
+  domains/        Discord-independent domain logic
+    access/         access control (guild allowlist, leave watcher, operator reports, owner)
+    economy/        points / game logic
+    invite/         invite tracking logic
   features/
-    presence/       プレゼンス表示
-  platform/       基盤
-    config.ts       環境変数の読み込みと検証
-    logger.ts       構造化ログ
-    events.ts       型付きイベントマップ（NightcalmEventMap）
-    health.ts       ヘルスチェック
-    database/       SQLite 接続、マイグレーション、全テーブルのアクセサと Store
+    presence/       presence display
+  platform/       foundation
+    config.ts       environment variable loading and validation
+    logger.ts       structured logging
+    events.ts       typed event map (NightcalmEventMap)
+    health.ts       health checks
+    database/       SQLite connection, migrations, accessors and Stores for all tables
 ```
 
-- データベースのマイグレーションは
-  `src/platform/database/migrations/` の 001〜009 で、既存 DB と
-  互換です（009 は募集テーブル2件の追加のみで、変換不要）。スキーマ名・テーブル名は互換性のため
-  旧来のまま保持しています。
-- TypeScript は `strict` に加え `noUncheckedIndexedAccess`、
-  `exactOptionalPropertyTypes`、`noImplicitOverride`、
-  `noFallthroughCasesInSwitch`、`noUncheckedSideEffectImports`、
-  `forceConsistentCasingInFileNames`、`verbatimModuleSyntax` を有効化しています。
-- コードスタイルは Google TypeScript Style Guide に準拠します
-  （意図的逸脱を含む詳細は [CONTRIBUTING.md](CONTRIBUTING.md)）。
+- Database migrations are `001`-`009` in
+  `src/platform/database/migrations/` and are compatible with existing
+  DBs (`009` only adds two recruitment tables; no conversion needed).
+  Schema and table names keep their legacy form for compatibility.
+- TypeScript enables `strict` plus `noUncheckedIndexedAccess`,
+  `exactOptionalPropertyTypes`, `noImplicitOverride`,
+  `noFallthroughCasesInSwitch`, `noUncheckedSideEffectImports`,
+  `forceConsistentCasingInFileNames`, and `verbatimModuleSyntax`.
+- Code style follows the Google TypeScript Style Guide (see
+  [CONTRIBUTING.md](CONTRIBUTING.md) for details including intentional
+  deviations).
 
-| コマンド                                  | 内容                                                                                 |
-| ----------------------------------------- | ------------------------------------------------------------------------------------ |
-| `npm run build`                           | TypeScript を `dist/` へコンパイル                                                   |
-| `npm run typecheck`                       | 型チェックのみ（出力なし）                                                           |
-| `npm test`                                | ビルドしてテストを実行（38ファイル・369件）                                          |
-| `npm run check:boundaries`                | レイヤー間の import 境界を検査（`scripts/check-boundaries.mjs`）                     |
-| `npm run check:public`                    | 公開可否スキャン（個人インフラ情報・秘密情報の混入検査、`scripts/check-public.mjs`） |
-| `npm run lint` / `npm run fix`            | gts（公式ESLint＋Prettier設定）で検査 / 自動修正                                     |
-| `npm run check:style`                     | gtsで代替できない項目の機械検査（`scripts/check-style.mjs`）                         |
-| `npm run check`                           | 型チェック＋lint＋境界検査＋公開可否スキャン（履歴含む）＋スタイル検証＋整形検査＋テスト                   |
-| `npm run format` / `npm run format:check` | Prettier で整形 / 整形検査                                                           |
+| Command                                   | What it does |
+| ----------------------------------------- | ------------ |
+| `npm run build`                           | Compile TypeScript to `dist/` |
+| `npm run typecheck`                       | Type-check only (no output) |
+| `npm test`                                | Build and run tests |
+| `npm run check:boundaries`                | Check import boundaries between layers (`scripts/check-boundaries.mjs`) |
+| `npm run check:public`                    | Public-release scan (personal infrastructure info / secrets, `scripts/check-public.mjs`) |
+| `npm run lint` / `npm run fix`            | Check / auto-fix with gts (official ESLint + Prettier setup) |
+| `npm run check:style`                     | Mechanical checks gts cannot cover (`scripts/check-style.mjs`) |
+| `npm run check`                           | Type-check + lint + boundaries + public scan (incl. history) + style + format check + tests |
+| `npm run format` / `npm run format:check` | Format with Prettier / check formatting |
 
-CI（`.github/workflows/ci.yml`）では `npm run check` に加え、
-`npm audit --audit-level=high` を実行します。Release ワークフローも
-タグ時点で `npm run check` を通してから Release を作成します。
+CI (`.github/workflows/ci.yml`) runs `npm run check` plus
+`npm audit --audit-level=high`. The Release workflow also passes
+`npm run check` at tag time before creating a Release.
 
-コミットは英語の Conventional Commits 形式＋ GPG 署名が必須です。
-詳細は [docs/COMMIT_RULES.md](docs/COMMIT_RULES.md) と
-[CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。
+Commits must be English Conventional Commits + GPG-signed. See
+[docs/COMMIT_RULES.md](docs/COMMIT_RULES.md) and
+[CONTRIBUTING.md](CONTRIBUTING.md) for details.
 
-## ライセンス
+## License
 
-[MIT License](LICENSE) です。直接依存パッケージのライセンスは
-[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) を参照してください。
-`package.json` の `private: true` は npm への誤公開防止のためで、
-リポジトリの公開可否とは無関係です（nightcalm はソースから実行します）。
+[MIT License](LICENSE). For direct dependency licenses, see
+[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+`private: true` in `package.json` only prevents accidental npm
+publishing and is unrelated to repository visibility (nightcalm runs
+from source).
 
-脆弱性の報告は [SECURITY.md](SECURITY.md)、開発への参加は
-[CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。
+For vulnerability reports see [SECURITY.md](SECURITY.md); for
+contributing see [CONTRIBUTING.md](CONTRIBUTING.md).

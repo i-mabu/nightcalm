@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- Documentation: added English and Japanese READMEs (README.md / README.ja.md) and bilingual CONTRIBUTING / SECURITY docs; fixed stale predecessor wording and test counts in the README.
+
 - `.env.example` と移行文書が、廃止済みの旧環境変数名でも読めると案内していたのを現行仕様（`NIGHTCALM_*` のみ、許可リスト旧名だけ例外）に修正
 - 公開可否スキャンの検査漏れを修正: 深い階層の `data/`・`dist/` や任意拡張子のファイルも走査し、検出値はログへ出さず場所と種別だけを表示
 - `@ts-ignore` 系の禁止検査がコメント除去後に見ていて効いていなかったのを、生の行で検査するよう修正（既存違反なし）
