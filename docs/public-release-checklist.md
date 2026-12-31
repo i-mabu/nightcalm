@@ -1,48 +1,25 @@
-# Public release checklist
+# 公開リリースチェックリスト
 
-Reusable checklist for publishing this repository and for cutting a
-public release. Work through it in order; do not publish or tag while
-any item in the first three sections is unchecked.
+[日本語](public-release-checklist.md) | [English](public-release-checklist.en.md)
 
-Status note (history, not a substitute for re-checking): the
-repository was first published on 2026-12-12, with description and
-topics set, visibility changed to public, and Secret scanning, Push
-protection, Dependabot alerts and security updates, and Private
-Vulnerability Reporting enabled. Branch protection and a release/tag
-were deliberately deferred at that time. Re-verify the current
-GitHub-side state before relying on this note.
+このリポジトリの公開と、公開リリースを切るための再利用可能なチェックリストです。順番に進めてください。最初の3節のいずれかに未チェック項目がある間は、公開もタグ付けもしないでください。
 
-Code conventions are defined in [CONTRIBUTING.md](../CONTRIBUTING.md);
-this checklist only verifies that the checks pass.
+状態メモ（履歴であり、再確認の代わりにはなりません）: リポジトリは2026-12-12に初めて公開され、説明とトピックが設定され、公開状態へ変更され、Secret scanning、Push protection、Dependabot alertsとsecurity updates、Private Vulnerability Reportingが有効化されました。ブランチ保護とリリース／タグは当時意図的に先送りされました。このメモに頼る前に、現在のGitHub側の状態を再確認してください。
 
-## 1. Repository contents
+コーディング規約は [CONTRIBUTING.md](../CONTRIBUTING.md) で定義されています。このチェックリストはチェックが通ることの確認だけを行います。
 
-- [ ] MIT `LICENSE` present, `license` field set in `package.json`.
-      `private: true` is kept deliberately: it only prevents
-      accidental `npm publish`; it does not affect repository
-      visibility, and nightcalm is run from source, not installed
-      from npm.
-- [ ] `THIRD_PARTY_LICENSES.md` covers the direct dependencies at the
-      versions resolved in `package-lock.json`. Re-check after any
-      dependency change.
-- [ ] `README.md`, `DESIGN.md`, `SECURITY.md`, `CONTRIBUTING.md`,
-      and `docs/` describe the current behavior. In particular, no
-      stale status claims remain (for example "not yet deployed",
-      "not yet published", or outdated test counts presented as
-      current), and every relative link resolves.
-- [ ] Issue/PR templates present under `.github/`.
-- [ ] `.env.example` lists every environment variable with empty or
-      placeholder values only. `.gitignore` excludes `.env*`
-      (except `.env.example`), `data/`, and SQLite files including
-      `-wal` / `-shm`.
-- [ ] Safe defaults hold: an empty allowlist leaves all guilds,
-      secrets come only from the environment, admin commands are
-      gated by staff-role rank (or the manage-guild permission), and
-      `/owner` requires the configured owner user ID.
+## 1. リポジトリの内容
 
-## 2. Automated checks (must all pass locally)
+- [ ] MIT `LICENSE` があり、`package.json` に `license` フィールドが設定されている。`private: true` は意図的に保持します。これは誤った `npm publish` を防ぐだけであり、リポジトリの公開状態へ影響せず、nightcalmはnpmからインストールされるのではなくソースから実行されます。
+- [ ] `THIRD_PARTY_LICENSES.md` が、`package-lock.json` に解決されたバージョンで直接依存を網羅している。依存変更後に再確認してください。
+- [ ] `README.md`、`DESIGN.md`、`SECURITY.md`、`CONTRIBUTING.md`、`docs/` が現在の動作を説明している。特に、古い状態の主張（例: 「未デプロイ」「未公開」、現在のものとして提示された古いテスト件数）が残っておらず、すべての相対リンクが解決します。
+- [ ] `.github/` 配下にIssue/PRテンプレートがある。
+- [ ] `.env.example` がすべての環境変数を空またはプレースホルダー値のみで列挙している。`.gitignore` が `.env*`（`.env.example` を除く）、`data/`、`-wal`／`-shm` を含むSQLiteファイルを除外している。
+- [ ] 安全な既定値が保たれている。空の許可リストはすべてのギルドから退出し、秘密情報は環境からのみ取得し、管理コマンドはスタッフロールランク（またはギルド管理権限）で制限され、`/owner` は設定されたオーナーユーザーIDを要求します。
 
-Run from a clean checkout with Node.js 22 or later:
+## 2. 自動チェック（すべてローカルで通ること）
+
+クリーンなチェックアウトから、Node.js 22以降で実行します。
 
 ```sh
 npm ci
@@ -52,87 +29,39 @@ node scripts/check-public.mjs --history
 npm audit --audit-level=high
 ```
 
-- [ ] `npm run check` passes. It covers typecheck, import-boundary
-      checks, the public-readiness scan of the working tree, the
-      Google TypeScript Style Guide compliance check, and the full
-      test suite. If the style-guide check fails, fix the code or
-      record a deliberate deviation in `CONTRIBUTING.md` — do not
-      publish with the check red or bypassed.
-- [ ] `npm run format:check` passes.
-- [ ] `node scripts/check-public.mjs --history` passes: no real
-      tokens, webhook URLs, snowflake IDs, non-loopback IPs, or
-      personal infrastructure names in the working tree or in any
-      past commit. Note that the scan is pattern-based; it does not
-      replace the manual review in section 3.
-- [ ] `npm audit --audit-level=high` reports no high or critical
-      vulnerabilities. Medium and below are tracked through
-      Dependabot's weekly pull requests.
-- [ ] CI (`.github/workflows/ci.yml`) is green on the commit being
-      published, with minimal `permissions: contents: read`. CI runs
-      the same checks plus the history scan; a green local run with
-      a red CI run is not a pass.
+- [ ] `npm run check` が通る。これには型チェック、import境界チェック、作業ツリーの公開準備走査、Google TypeScript Style Guide準拠チェック、全テストスイートが含まれます。スタイルガイドチェックが失敗した場合は、コードを直すか、意図的な逸脱を `CONTRIBUTING.md` へ記録してください。チェックが赤いまま、または回避して公開しないでください。
+- [ ] `npm run format:check` が通る。
+- [ ] `node scripts/check-public.mjs --history` が通る。作業ツリーにも過去のコミットにも、実際のトークン、Webhook URL、snowflake ID、ループバックでないIP、私的なインフラ名がありません。走査はパターンベースであり、第3節の手作業レビューの代わりにはならないことに注意してください。
+- [ ] `npm audit --audit-level=high` がhighまたはcriticalの脆弱性を報告しない。medium以下はDependabotの週次プルリクエストで追跡します。
+- [ ] 公開するコミットでCI（`.github/workflows/ci.yml`）がグリーンであり、最小限の `permissions: contents: read` である。CIは同じチェックに加えて履歴走査も実行します。ローカルがグリーンでもCIが赤ければ合格ではありません。
 
-## 3. Manual secret and personal-data review
+## 3. 秘密情報と個人データの手作業レビュー
 
-The automated scan cannot catch everything. Before publishing, and
-before any release that adds documentation or fixtures:
+自動走査ではすべてを捕捉できません。公開前、および文書やフィクスチャを追加するリリースの前に行ってください。
 
-- [ ] Search the tree and recent history for real guild/user/channel
-      IDs, hostnames, IP addresses, file paths from a production
-      machine, and unit names from a specific deployment. Test
-      fixtures must use obviously fake IDs.
-- [ ] Confirm no `.env` file, database file, audio cache, log, or
-      snapshot is tracked (`git ls-files` and a logged-out view of
-      the repository).
-- [ ] Confirm commit messages contain no secrets or personal
-      infrastructure details (see
-      [COMMIT_RULES.md](COMMIT_RULES.md)). History rewriting to
-      remove a leaked secret is a last resort; rotate the secret
-      first.
-- [ ] Confirm every commit is GPG-signed
-      (`git log --format='%h %G?'` reports `G`).
+- [ ] ツリーと最近の履歴から、実際のギルド／ユーザー／チャンネルID、ホスト名、IPアドレス、本番マシンのファイルパス、特定のデプロイのユニット名を探す。テストフィクスチャは明らかに偽のIDを使わなければなりません。
+- [ ] `.env` ファイル、データベースファイル、音声キャッシュ、ログ、スナップショットが追跡されていないことを確認する（`git ls-files` と、ログアウト状態でのリポジトリ表示）。
+- [ ] コミットメッセージに秘密情報や私的なインフラ詳細が含まれていないことを確認する（[COMMIT_RULES.md](COMMIT_RULES.md) 参照）。漏れた秘密情報を取り除くための履歴書き換えは最後の手段です。まずローテーションしてください。
+- [ ] すべてのコミットがGPG署名されていることを確認する（`git log --format='%h %G?'` が `G` を報告）。
 
-## 4. GitHub-side settings (verify, do not assume)
+## 4. GitHub側の設定（想定せず確認する）
 
-1. Settings → General: description and topics are set and still
-   accurate (for example: "Private Discord bot suite (5 bots) —
-   TypeScript modular monolith, shared SQLite store"; topics
-   `discord-bot`, `discord-js`, `typescript`, `sqlite`,
-   `text-to-speech`).
-2. Settings → General → Danger Zone: visibility is public
-   (only when publishing for the first time).
-3. Settings → Code security: **Secret scanning**, **Push
-   protection**, **Dependabot alerts**, **Dependabot security
-   updates**, and **Private Vulnerability Reporting** are enabled
-   (`SECURITY.md` points reporters to the latter).
-4. Dependabot is configured for npm and GitHub Actions, weekly,
-   grouped (`.github/dependabot.yml`), and there are no open
-   critical/high alerts.
-5. Optional but recommended: branch protection for `main`
-   (require CI, require signed commits).
+1. Settings → General: 説明とトピックが設定され、今も正確である（例: 「Private Discord bot suite (5 bots) — TypeScript modular monolith, shared SQLite store」、トピック `discord-bot`、`discord-js`、`typescript`、`sqlite`、`text-to-speech`）。
+2. Settings → General → Danger Zone: 公開状態である（初めて公開する場合のみ）。
+3. Settings → Code security: **Secret scanning**、**Push protection**、**Dependabot alerts**、**Dependabot security updates**、**Private Vulnerability Reporting** が有効である（`SECURITY.md` は報告者を後者へ案内します）。
+4. DependabotがnpmとGitHub Actionsについて、週次・グループ化で設定されており（`.github/dependabot.yml`）、未解決のcritical/highアラートがない。
+5. 任意だが推奨: `main` のブランチ保護（CI必須、署名付きコミット必須）。
 
-## 5. Release / tag
+## 5. リリース／タグ
 
-- [ ] `package.json` version matches the intended tag, and the
-      changelog or release notes describe user- and
-      operator-visible changes (command definitions, environment
-      variables, defaults, behavior changes) explicitly.
-- [ ] The tagged commit is the one that passed sections 1–3; do not
-      tag first and verify afterwards.
-- [ ] The tag-triggered release workflow
-      (`.github/workflows/release.yml`) verifies the tag, version,
-      and changelog section match before creating the release.
+- [ ] `package.json` のバージョンが意図したタグと一致し、CHANGELOGまたはリリースノートがユーザー・運用者から見える変更（コマンド定義、環境変数、既定値、動作変更）を明示している。
+- [ ] タグ付けするコミットが第1〜3節を通ったものである。先にタグ付けして後から確認しないでください。
+- [ ] タグで起動するリリースワークフロー（`.github/workflows/release.yml`）が、リリース作成前にタグ、バージョン、CHANGELOG節の一致を確認する。
 
-## 6. Post-publish verification
+## 6. 公開後の確認
 
-- [ ] Open the repository logged-out: README renders, LICENSE is
-      detected as MIT, no `.env` or data files are visible, and
-      documentation links work.
-- [ ] Confirm the Security tab shows Private Vulnerability Reporting
-      and Dependabot alerts with zero open critical/high.
-- [ ] Confirm CI runs green on the public repository.
-- [ ] Re-run `node scripts/check-public.mjs --history` on a fresh
-      public clone.
-- [ ] Record the publication/release (date, version, what was
-      verified) in [history.md](history.md), and remove any
-      now-stale status claims from the docs in the same change.
+- [ ] ログアウト状態でリポジトリを開く。READMEが表示され、LICENSEがMITとして検出され、`.env` やデータファイルが見えず、文書リンクが動作します。
+- [ ] SecurityタブでPrivate Vulnerability Reportingと、critical/highがゼロのDependabotアラートを確認する。
+- [ ] 公開リポジトリでCIがグリーンに実行されることを確認する。
+- [ ] 新しい公開クローンで `node scripts/check-public.mjs --history` を再実行する。
+- [ ] 公開／リリース（日付、バージョン、確認したこと）を [history.md](history.md) へ記録し、古くなった状態の主張を同じ変更で文書から取り除く。

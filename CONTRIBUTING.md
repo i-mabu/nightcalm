@@ -1,136 +1,127 @@
 # Contributing
 
-[English](CONTRIBUTING.md) | [日本語](CONTRIBUTING.ja.md)
+[日本語](CONTRIBUTING.md) | [English](CONTRIBUTING.en.md)
 
-Thanks for your interest. nightcalm is an invite-only bot suite: the operator
-runs all five bots for their own guilds only. Issues and pull requests
-are welcome, but features that assume public multi-tenant hosting
-(per-guild feature gates, quotas, abuse scoring) are intentionally out
-of scope — see [DESIGN.md](DESIGN.md) for the reasoning.
+関心を持っていただきありがとうございます。nightcalm は招待制 Bot
+スイートで、運営者が5体すべてを自分のギルド向けにだけ運用します。
+Issue と Pull Request は歓迎しますが、公開マルチテナント運用を前提と
+する機能（ギルド別機能ゲート、クォータ、乱用スコアリング）は意図的に
+対象外です。理由は [DESIGN.md](DESIGN.md) を参照してください。
 
-## Development setup
+## 開発環境
 
-Node.js 22 or later is required. No Discord token is needed to run the
-test suite; tests never connect to Discord.
+Node.js 22 以上が必要です。テスト実行に Discord トークンは不要で、
+テストが Discord へ接続することはありません。
 
 ```sh
 npm ci
-npm run check        # typecheck + lint + boundaries + public scan (incl. history) + style + format + tests
+npm run check        # 型チェック＋lint＋境界検査＋公開可否スキャン（履歴含む）＋スタイル検証＋整形検査＋テスト
 ```
 
-`npm run check` must pass before you open a pull request. CI additionally
-runs `npm audit --audit-level=high`.
+Pull Request を出す前に `npm run check` が通る必要があります。CI では
+加えて `npm audit --audit-level=high` を実行します。
 
-## Code style
+## コードスタイル
 
-TypeScript code follows the
+TypeScript コードは
 [Google TypeScript Style Guide](https://google.github.io/styleguide/tsguide.html)
-(a [Japanese translation](https://qiita.com/yamoridon/items/5870f21c7a2cb966894e)
-of the August 2025 revision is available for reference; the English
-original is authoritative where they differ).
-The points that come up most often in this codebase:
+に準拠します（2025年8月改訂版の
+[日本語訳](https://qiita.com/yamoridon/items/5870f21c7a2cb966894e) も
+参考にできますが、食い違う場合は英語原文が正です）。
+このコードベースでよく出てくる点:
 
-- Single quotes for string literals; semicolons; 2-space indentation.
-- `import type` / `export type` for type-only imports and exports.
-- No mutable exports (`export let`); export `const` values, functions,
-  classes, and types.
-- Avoid `any`; prefer `unknown` and narrow it. Prefer `interface` over
-  type aliases for object shapes where the guide calls for it.
-- Naming: `UpperCamelCase` for types/classes/interfaces,
-  `lowerCamelCase` for variables, functions, and methods,
-  `CONSTANT_CASE` for module-level constants, and no leading/trailing
-  underscores to mark privacy (use TypeScript `private`/`#private` as
-  the guide prescribes).
-- JSDoc on every top-level export. JSDoc documents what users of the
-  code need to know; implementation notes use `//` line comments.
-  Comments must add information beyond the identifier name and type
-  signature — do not paraphrase them, and add `@param` / `@return`
-  only when they say something the types do not.
-- Never swallow errors with an empty `catch`; throw `Error` objects
-  (never strings or other values), and do not use exceptions for
-  ordinary control flow.
+- 文字列リテラルは単一引用符、セミコロンあり、2スペースインデント。
+- 型のみの import / export には `import type` / `export type`。
+- mutable export（`export let`）禁止。export するのは `const` 値、
+  関数、クラス、型。
+- `any` を避け、`unknown` を絞り込む。オブジェクト形状にはガイドの
+  指定どおり type alias より `interface` を優先。
+- 命名: 型・クラス・interface は `UpperCamelCase`、変数・関数・
+  メソッドは `lowerCamelCase`、モジュールレベルの定数は
+  `CONSTANT_CASE`。プライバシー表示の前後アンダースコアは使わない
+  （ガイドの指定どおり TypeScript の `private` / `#private` を使う）。
+- トップレベル export すべてに JSDoc。JSDoc はコード利用者が知るべき
+  ことを書き、実装メモは `//` 行コメント。コメントは識別子名と型
+  シグネチャ以上の情報を加えること（言い換えはしない）。`@param` /
+  `@return` は型で分からないことを言う場合だけ付ける。
+- 空の `catch` でエラーを握りつぶさない。throw するのは `Error`
+  オブジェクトのみ（文字列や他の値は禁止）。通常の制御フローに例外を
+  使わない。
 
-Where a rule can be checked mechanically, it is enforced by tooling,
-all verified as part of `npm run check`:
+機械的に検査できるルールはツールで強制し、すべて `npm run check` の
+一部として検証されます:
 
-- [gts](https://github.com/google/gts) (Google's official ESLint +
-  Prettier setup) via `npm run lint` (`gts lint`); `npm run fix`
-  (`gts fix`) applies automatic fixes. `eslint.config.js` extends the
-  shared gts config. The only local overrides are reading that config
-  file itself as ESM (this package is `type: module`) and not counting
-  `node:test` registrations in `tests/` as floating promises, since
-  the test runner awaits them.
-- Prettier settings follow gts defaults (80 columns, no bracket
-  spacing, omitted arrow parens where possible); `tsconfig.json`
-  extends `gts/tsconfig-google.json` and overrides the options that
-  conflict with this project's NodeNext ESM setup, without weakening
-  `strict` or the stricter local flags.
-- `scripts/check-style.mjs` covers what gts does not: the pinned
-  Prettier values, banned constructs gts has no rule for (mutable or
-  default exports, namespaces, `const enum`, `any`, `{}` types,
-  `#private` fields, throwing non-`Error` values, `parseInt`, `for-in`,
-  `public` modifiers, `Array<T>` spelling, function expressions), and
-  JSDoc on every top-level export.
+- [gts](https://github.com/google/gts)（Google 公式の ESLint +
+  Prettier 設定）を `npm run lint`（`gts lint`）で実行。`npm run fix`
+  （`gts fix`）で自動修正。`eslint.config.js` は共有 gts 設定を拡張し、
+  ローカルの上書きは、その設定ファイル自体を ESM として読むこと
+  （このパッケージは `type: module`）と、`tests/` の `node:test`
+  登録を floating promise と数えないこと（テストランナーが await する
+  ため）だけです。
+- Prettier 設定は gts の既定（80桁、bracket spacing なし、可能な
+  箇所で矢印関数の括弧省略）。`tsconfig.json` は
+  `gts/tsconfig-google.json` を拡張し、このプロジェクトの NodeNext
+  ESM 構成と衝突するオプションを上書きします（`strict` やより厳しい
+  ローカルフラグは弱めません）。
+- `scripts/check-style.mjs` は gts で代替できない項目を担当します:
+  固定した Prettier 値、gts にルールが無い禁止構文（mutable / default
+  export、namespace、`const enum`、`any`、`{}` 型、`#private`
+  フィールド、非 `Error` 値の throw、`parseInt`、`for-in`、`public`
+  修飾子、`Array<T>` 表記、関数式）、トップレベル export すべてへの
+  JSDoc。
 
-The rest is checked in review.
+残りはレビューで確認します。
 
-### Intentional deviations
+### 意図的逸脱
 
-The following project conventions take precedence over the style guide
-where they conflict. They are deliberate; do not "fix" them in a pull
-request.
+次のプロジェクト規約は、衝突する箇所でスタイルガイドより優先します。
+意図的なものなので、Pull Request で「直さない」でください。
 
-- **Comment headings and language**: section headings in comments use
-  the project's one-line emoji format (for example `// 📌 ○○`), and
-  comment bodies are
-  written in Japanese. Proper nouns, technical terms, code identifiers,
-  API names, environment variable names, URLs, JSDoc tags, and keywords
-  such as TODO stay in their original form. This applies to JSDoc,
-  TODO, and license comments too; behavior-affecting directive comments
-  keep their tokens intact.
-- **File names**: kebab-case (`commands-backstage.ts`,
-  `guild-guard.ts`), not the guide's naming for files.
-- **Externally dictated names**: environment variable names
-  (`NIGHTCALM_*`; old prefixed names are not read, except the `NIGHTCALM_TRUSTED_GUILD_IDS` alias), database table
-  and column names (including legacy names kept for compatibility,
-  such as `trusted_guilds`), Discord command/option names, and names
-  coming from external APIs keep their existing form even when they
-  differ from the guide's naming rules.
+- **コメント見出しと言語**: コメントの見出しはプロジェクトの絵文字
+  付き1行形式（例: `// 📌 ○○`）を使い、コメント本文は日本語で
+  書きます。固有名詞・技術用語・コード識別子・API 名・環境変数名・
+  URL・JSDoc タグ・TODO 等のキーワードは原文のままです。JSDoc・
+  TODO・ライセンスコメントにも適用しますが、動作に影響する指示
+  コメントのトークンは保持します。
+- **ファイル名**: kebab-case（`commands-backstage.ts`、
+  `guild-guard.ts`）。ガイドのファイル命名ではありません。
+- **外部から決まる名前**: 環境変数名（`NIGHTCALM_*`。旧接頭辞の名前は読みません。ただし
+  `NIGHTCALM_TRUSTED_GUILD_IDS` の別名だけ例外）、DB のテーブル名・カラム名（互換性のため保持する旧名
+  `trusted_guilds` 等を含む）、Discord のコマンド・オプション名、
+  外部 API 由来の名前は、ガイドの命名規則と違っても既存の形を
+  保持します。
 
-## Rules of the codebase
+## コードベースのルール
 
-- **Layer boundaries**: `platform` ← `domains`/`features` ←
-  `surfaces` ← `app`. `scripts/check-boundaries.mjs` enforces the
-  import direction; CI fails on violations. `src/` may contain only
-  `index.ts` at the top level (the entry shim).
-- **No personal data**: real guild/user/channel IDs, webhook URLs,
-  tokens, hostnames, and IPs must never be committed — in code,
-  tests, or docs. Test fixtures use obviously fake IDs.
-  `scripts/check-public.mjs` (and its `--history` mode in CI)
-  enforces this. The legacy name may appear only in the migration /
-  compatibility documents and code paths the scan allowlists.
-- **Database compatibility**: migrations `001`–`009` are frozen for
-  compatibility with existing databases. Schema changes go in a new
-  numbered migration, never by editing an old one. The SQL files under
-  `src/platform/database/migrations/` and the embedded copies must stay
-  in sync.
-- **Safe defaults**: new features must be off or harmless when
-  unconfigured, and secrets must come from the environment only.
-  Anything that would let a bot act outside the allowlist
-  (`NIGHTCALM_ALLOWED_GUILD_IDS` plus the DB allowlist) needs explicit
-  justification in the pull request.
-- **User-facing text**: Japanese user-facing strings, bot display
-  names, and command names are kept stable for parity. Call out any
-  intentional change explicitly.
+- **レイヤー境界**: `platform` ← `domains`/`features` ← `surfaces` ←
+  `app`。`scripts/check-boundaries.mjs` が import の向きを強制し、
+  違反すると CI が失敗します。`src/` 直下に置けるのは `index.ts`
+  （入口シム）だけです。
+- **個人データ禁止**: 実在のギルド・ユーザー・チャンネル ID、Webhook
+  URL、トークン、ホスト名、IP をコード・テスト・ドキュメントの
+  いずれにもコミットしないでください。テストフィクスチャは明らかに
+  偽の ID を使います。`scripts/check-public.mjs`（CI では `--history`
+  モード含む）が強制します。旧名が現れてよいのは、スキャンが許可する
+  移行・互換ドキュメントとコード経路だけです。
+- **データベース互換性**: マイグレーション `001`〜`009` は既存 DB との
+  互換性のため凍結されています。スキーマ変更は新しい番号の
+  マイグレーションで行い、古いものを編集しないでください。
+  `src/platform/database/migrations/` の SQL ファイルと埋め込みコピーは
+  同期を保つ必要があります。
+- **安全な既定値**: 新機能は未設定時に無効か無害でなければならず、
+  秘密情報は環境変数からのみ取得します。Bot が許可リスト
+  （`NIGHTCALM_ALLOWED_GUILD_IDS` と DB の許可リスト）の外で動作
+  できるようにする変更には、Pull Request で明示的な理由付けが必要です。
+- **利用者向け文面**: 日本語の利用者向け文字列、Bot 表示名、コマンド名は
+  互換性のため安定させます。意図的な変更は明示してください。
 
-## Commits and pull requests
+## コミットと Pull Request
 
-- Commit messages follow [docs/COMMIT_RULES.md](docs/COMMIT_RULES.md):
-  English Conventional Commits, one topic per commit, GPG-signed.
-- Add or update tests for behavior changes; keep `npm run check`
-  and `npm run format:check` green.
-- Describe user-visible changes (command definitions, env vars,
-  defaults, log events) explicitly in the pull request, using the
-  pull request template.
-- Do not include real tokens, webhook URLs, or guild/user IDs in
-  issues, pull requests, or logs you paste. Redact them first.
+- コミットメッセージは [docs/COMMIT_RULES.md](docs/COMMIT_RULES.md) に
+  従います: 英語の Conventional Commits、1コミット1テーマ、GPG 署名。
+- 挙動変更にはテストを追加・更新し、`npm run check` と
+  `npm run format:check` を緑に保ってください。
+- 利用者に見える変更（コマンド定義、環境変数、既定値、ログイベント）は
+  Pull Request テンプレートを使って明示してください。
+- 実在のトークン、Webhook URL、ギルド・ユーザー ID を Issue、Pull
+  Request、貼り付けるログに含めないでください。先に伏せ字にしてください。

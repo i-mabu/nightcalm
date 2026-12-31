@@ -346,7 +346,7 @@ src/
   `noFallthroughCasesInSwitch`, `noUncheckedSideEffectImports`,
   `forceConsistentCasingInFileNames`, and `verbatimModuleSyntax`.
 - Code style follows the Google TypeScript Style Guide (see
-  [CONTRIBUTING.md](CONTRIBUTING.md) for details including intentional
+  [CONTRIBUTING.en.md](CONTRIBUTING.en.md) for details including intentional
   deviations).
 
 | Command                                   | What it does |
@@ -366,16 +366,16 @@ CI (`.github/workflows/ci.yml`) runs `npm run check` plus
 `npm run check` at tag time before creating a Release.
 
 Commits must be English Conventional Commits + GPG-signed. See
-[docs/COMMIT_RULES.md](docs/COMMIT_RULES.md) and
-[CONTRIBUTING.md](CONTRIBUTING.md) for details.
+[docs/COMMIT_RULES.en.md](docs/COMMIT_RULES.en.md) and
+[CONTRIBUTING.en.md](CONTRIBUTING.en.md) for details.
 
 ## License
 
 [MIT License](LICENSE). For direct dependency licenses, see
-[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+[THIRD_PARTY_LICENSES.en.md](THIRD_PARTY_LICENSES.en.md).
 `private: true` in `package.json` only prevents accidental npm
 publishing and is unrelated to repository visibility (nightcalm runs
 from source).
 
-For vulnerability reports see [SECURITY.md](SECURITY.md); for
-contributing see [CONTRIBUTING.md](CONTRIBUTING.md).
+For vulnerability reports see [SECURITY.en.md](SECURITY.en.md); for
+contributing see [CONTRIBUTING.en.md](CONTRIBUTING.en.md).

@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- CONTRIBUTING・SECURITYを日本語正本化し（日本語 `*.md`／英語 `*.en.md`）、英語のみだったTHIRD_PARTY_LICENSES・`docs/COMMIT_RULES.md`・`docs/public-release-checklist.md` も日本語正本化した（日本語版を新規作成、英語は `*.en.md`）。言語切替リンクと参照を更新し、Issue・Pull Requestテンプレートも日英併記にした。
+
 - 文書: 日本語READMEを正本（`README.md`）とし、英語版を `README.en.md` へ移して言語切替リンクを更新した。
 
 本番未反映（公開後に他の未反映コミットとまとめて反映する）。
